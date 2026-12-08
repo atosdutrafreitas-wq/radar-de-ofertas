@@ -632,6 +632,11 @@
       <h3>${oferta.nota.replace(/</g, '&lt;')}</h3>
       <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
         <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Link do produto (com sua tag de afiliado)</span>
+          <input type="url" id="editar-link" value="${(oferta.link || '').replace(/"/g, '&quot;')}"
+            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
           <span>Nome do produto</span>
           <input type="text" id="editar-nome" value="${oferta.nota.replace(/"/g, '&quot;')}"
             style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
@@ -670,8 +675,14 @@
     document.getElementById('editar-enviar').addEventListener('click', async () => {
       const status = document.getElementById('editar-status');
       const foto = document.getElementById('editar-foto').value.trim();
+      const novoLink = document.getElementById('editar-link').value.trim();
       if (foto && !/^https?:\/\//i.test(foto)) {
         status.textContent = 'O link da foto precisa ser uma URL (começando com http).';
+        status.style.color = 'var(--tag-red)';
+        return;
+      }
+      if (!novoLink) {
+        status.textContent = 'O link do produto não pode ficar vazio.';
         status.style.color = 'var(--tag-red)';
         return;
       }
@@ -680,6 +691,7 @@
           acao: 'editar',
           link: oferta.link,
           campos: {
+            link: novoLink,
             nota: document.getElementById('editar-nome').value.trim() || null,
             preco: document.getElementById('editar-preco').value.trim() || null,
             preco_original: document.getElementById('editar-preco-original').value.trim() || null,
