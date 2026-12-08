@@ -84,3 +84,33 @@ Por apenas 359,00 — link na bio pra conferir 👆
 🚨 Achei isso: Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas
 Por apenas R$ 41,00 — link na bio pra conferir 👆
 #achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Stanley Copo Quencher Rose Quartz 1.18L
+🚨 Achei isso: Stanley Copo Quencher Rose Quartz 1.18L
+Por apenas 165,00 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Kit com 5 Potes de Vidro Gato Panda, 640 ml, Retangular, com Tampa Hermética, Azul
+🚨 Achei isso: Kit com 5 Potes de Vidro Gato Panda, 640 ml, Retangular, com Tampa Hermética, Azul
+Por apenas 52,64 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Bola de Vôlei Mikasa Praia Tamanho 5 Branco e Amarelo
+🚨 Achei isso: Bola de Vôlei Mikasa Praia Tamanho 5 Branco e Amarelo
+Por apenas 137,00 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Cortina De led Fio De Fada 300 LED 3X3M 8 Modos Com Controle
+🚨 Achei isso: Cortina De led Fio De Fada 300 LED 3X3M 8 Modos Com Controle
+Por apenas 25,15 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Ddpai N1 Dual Câmera Veicular 1296p+1080p Uber Nightvis App
+🚨 Achei isso: Ddpai N1 Dual Câmera Veicular 1296p+1080p Uber Nightvis App
+Por apenas 440,29 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Creatina Monohidratada Pura 300g Dark Lab - 100% Pura
+🚨 Achei isso: Creatina Monohidratada Pura 300g Dark Lab - 100% Pura
+Por apenas 39,90 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
