@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-08: publicados 1 item(ns): "Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas" (R$ 41,00). gerados 1 post(s) no blog.
+
 - 2026-08-10: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards com esse atributo). Todos os artigos publicados do blog já tinham script em `blog/roteiros/`; `mouses-programador.html` seguiu marcado "Rascunho — não publicado" e foi ignorado.
 
 - 2026-08-09: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards com esse atributo). Todos os artigos publicados do blog já tinham script em `blog/roteiros/`; `mouses-programador.html` seguiu marcado "Rascunho — não publicado" e foi ignorado.

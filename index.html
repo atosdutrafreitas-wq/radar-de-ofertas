@@ -110,16 +110,28 @@
   .vazio-busca{ color:var(--ink-soft); font-size:0.85rem; font-style:italic; margin:-10px 0 20px; }
 
   /* filters */
+  .filters-sticky{
+    position:sticky; top:0; z-index:20; background:var(--paper);
+    padding-top:10px; margin:0 -20px 18px; padding-left:20px; padding-right:20px;
+    border-bottom:1px solid transparent; transition:border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .filters-sticky.com-sombra{ border-bottom-color:var(--rule); box-shadow:0 10px 18px -12px rgba(0,0,0,0.6); }
   .filters{
-    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px;
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;
   }
   .filters button{
     font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.06em;
     font-size:0.76rem; padding:7px 14px;
     background:transparent; border:1.5px solid var(--ink); color:var(--ink);
-    cursor:pointer; border-radius:2px;
+    cursor:pointer; border-radius:2px; transition:transform 120ms ease;
   }
   .filters button.active{ background:var(--ink); color:var(--paper); }
+  .filters-plataforma{ margin-bottom:22px; }
+  .filters-plataforma button{ border-color:var(--rule); color:var(--ink-soft); font-size:0.72rem; padding:6px 12px; border-radius:999px; }
+  .filters-plataforma button.active{ border-color:var(--gold); color:var(--gold); background:rgba(34,230,200,0.08); }
+  .filters-plataforma button[data-plat="ml"].active{ border-color:#FFE600; color:#FFE600; background:rgba(255,230,0,0.08); }
+  .filters-plataforma button[data-plat="shopee"].active{ border-color:#FF6B35; color:#FF6B35; background:rgba(255,107,53,0.08); }
+  .filters-plataforma button[data-plat="amazon"].active{ border-color:#FF9900; color:#FF9900; background:rgba(255,153,0,0.08); }
 
   /* grid */
   .grid{
@@ -186,7 +198,10 @@
   .card .price{ font-family:'Bahnschrift',sans-serif; font-weight:700; font-size:1.3rem; }
   .card .was{ text-decoration:line-through; color:var(--ink-soft); font-size:0.82rem; }
   .card .savings{ color:var(--savings); font-size:0.76rem; font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.04em; }
-  .card .source{ font-size:0.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-top:auto; }
+  .card .source{ font-size:0.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-top:auto; font-weight:700; }
+  .card .source-ml{ color:#FFE600; }
+  .card .source-shopee{ color:#FF6B35; }
+  .card .source-amazon{ color:#FF9900; }
   .card .timestamp{ font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.08em; font-size:0.68rem; color:var(--ink-soft); }
   .card .cta{
     margin-top:8px; display:inline-flex; justify-content:space-between; align-items:center;
@@ -327,17 +342,25 @@
     <div class="captura-feedback" id="captura-feedback" role="status" aria-live="polite"></div>
   </div>
 
-  <label class="busca-campo">
-    <input type="text" id="busca-input" placeholder="Buscar produto ou serviço (3+ letras)…" autocomplete="off">
-  </label>
+  <div class="filters-sticky" id="filters-sticky">
+    <label class="busca-campo">
+      <input type="text" id="busca-input" placeholder="Buscar produto ou serviço (3+ letras)…" autocomplete="off">
+    </label>
 
-  <div class="filters" id="filters">
-    <button class="active" data-cat="all">Todos</button>
-    <button data-cat="alta">Em Alta</button>
-    <button data-cat="tech">Tech</button>
-    <button data-cat="casa">Casa</button>
-    <button data-cat="beleza">Beleza</button>
-    <button data-cat="bebe">Bebê</button>
+    <div class="filters" id="filters">
+      <button class="active" data-cat="all">Todos</button>
+      <button data-cat="alta">Em Alta</button>
+      <button data-cat="tech">Tech</button>
+      <button data-cat="casa">Casa</button>
+      <button data-cat="beleza">Beleza</button>
+      <button data-cat="bebe">Bebê</button>
+    </div>
+    <div class="filters filters-plataforma" id="filters-plataforma">
+      <button class="active" data-plat="all">Todas as lojas</button>
+      <button data-plat="ml">Mercado Livre</button>
+      <button data-plat="shopee">Shopee</button>
+      <button data-plat="amazon">Amazon</button>
+    </div>
   </div>
   <div class="vazio-busca" id="vazio-busca" style="display:none;">Nada encontrado por aqui ainda — tenta outro termo.</div>
 
@@ -347,7 +370,17 @@
     <a class="cta" href="anuncie.html">Anuncie Aqui <span aria-hidden="true">→</span></a>
   </div>
 
-  <div class="grid" id="grid">    
+  <div class="grid" id="grid">    <div class="card" data-cat="casa" data-plataforma="shopee" data-link="https://s.shopee.com.br/2qTCMn1zKZ" data-expira="2026-12-10T03:00:00.000Z" data-criado="2026-12-08T03:00:00.000Z">
+      <span class="eyebrow">Casa</span>
+      <img class="photo" src="https://down-br.img.susercontent.com/file/br-11134207-820m2-momqrsynk1kze1.webp" alt="Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas" loading="lazy">
+      <h3>Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas</h3>
+      <div class="price-row">
+        <span class="price">R$ 41,00</span>
+      </div>
+      <span class="source source-shopee">Shopee</span>
+      <a class="cta" href="https://s.shopee.com.br/2qTCMn1zKZ" target="_blank" rel="noopener sponsored">Ver oferta <span aria-hidden="true">→</span></a>
+    </div>
+    
     
     
 
@@ -403,8 +436,10 @@
 
 <script>
   const buttons = document.querySelectorAll('#filters button');
+  const botoesPlataforma = document.querySelectorAll('#filters-plataforma button');
   const cards = document.querySelectorAll('#grid .card');
   let categoriaAtiva = 'all';
+  let plataformaAtiva = 'all';
   let termoBusca = '';
 
   function normalizar(txt) {
@@ -416,9 +451,10 @@
     cards.forEach(card => {
       const passaCategoria = categoriaAtiva === 'all'
         || (categoriaAtiva === 'alta' ? card.dataset.alta === '1' : card.dataset.cat === categoriaAtiva);
+      const passaPlataforma = plataformaAtiva === 'all' || card.dataset.plataforma === plataformaAtiva;
       const textoCard = normalizar(card.textContent);
       const passaBusca = termoBusca.length < 3 || textoCard.includes(termoBusca);
-      const visivel = passaCategoria && passaBusca;
+      const visivel = passaCategoria && passaPlataforma && passaBusca;
       card.style.display = visivel ? '' : 'none';
       if (visivel) algumVisivel = true;
     });
@@ -426,6 +462,20 @@
     vazioBusca.style.display = (termoBusca.length >= 3 && !algumVisivel) ? '' : 'none';
     return algumVisivel;
   }
+
+  botoesPlataforma.forEach(btn => {
+    btn.addEventListener('click', () => {
+      botoesPlataforma.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      plataformaAtiva = btn.dataset.plat;
+      aplicarFiltros();
+    });
+  });
+
+  const filtrosSticky = document.getElementById('filters-sticky');
+  window.addEventListener('scroll', () => {
+    filtrosSticky.classList.toggle('com-sombra', window.scrollY > 40);
+  }, { passive: true });
 
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {

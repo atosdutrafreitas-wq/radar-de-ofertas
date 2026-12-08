@@ -107,6 +107,22 @@
   button.atalho-fila{ cursor:pointer; }
   .atalho-fila:hover{ border-color:var(--gold); color:var(--gold); }
 
+  .chips-plataforma{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip-plataforma{
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    border:1.5px solid var(--rule); color:var(--ink-soft); background:transparent;
+    padding:7px 13px; border-radius:999px; font-size:0.8rem; font-family:inherit;
+    transition:border-color 120ms ease, color 120ms ease;
+  }
+  .chip-plataforma:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .chip-plataforma.ativo{ border-color:var(--gold); color:var(--gold); background:rgba(34,230,200,0.08); }
+  .chip-plataforma .ponto-auto{ width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 6px var(--gold); }
+  .dica-auto{ font-size:0.76rem; color:var(--ink-soft); font-style:italic; }
+  details.mais-detalhes{ border:1px dashed var(--rule); padding:10px 12px; border-radius:2px; }
+  details.mais-detalhes summary{ cursor:pointer; color:var(--ink-soft); font-size:0.82rem; }
+  details.mais-detalhes summary:hover{ color:var(--gold); }
+  details.mais-detalhes[open] summary{ color:var(--gold); margin-bottom:10px; }
+
   .card-pendente{
     background:var(--paper); border:1px solid var(--rule); padding:14px; margin-bottom:10px;
     display:flex; flex-direction:column; gap:6px; border-left:3px solid var(--rule);
@@ -340,31 +356,43 @@
     modalOverlay.classList.remove('oculto');
   }
 
+  // Mesma lista usada no card de detecção do painel e no site (index.html) pra manter
+  // o selo de plataforma consistente nos dois lugares.
+  const PLATAFORMAS = [
+    { chave: 'ml', nome: 'Mercado Livre', pistas: ['mercadolivre', 'mercadolibre', 'ml.com'] },
+    { chave: 'shopee', nome: 'Shopee', pistas: ['shopee'] },
+    { chave: 'amazon', nome: 'Amazon', pistas: ['amazon', 'amzn'] },
+    { chave: 'outra', nome: 'Outra loja', pistas: [] }
+  ];
+
+  function detectarPlataforma(link) {
+    try {
+      const host = new URL(link).hostname.toLowerCase();
+      const achada = PLATAFORMAS.find(p => p.pistas.some(pista => host.includes(pista)));
+      return achada ? achada.chave : 'outra';
+    } catch {
+      return null; // link ainda incompleto/invalido — nao decide nada ainda
+    }
+  }
+
   function abrirFormNovaOferta() {
     modalConteudo.innerHTML = `
       <div class="eyebrow">Nova oferta</div>
       <h3>Adicionar à fila</h3>
-      <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+      <div style="display:flex; flex-direction:column; gap:14px; margin-top:16px;">
         <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
           <span>Link do produto (com sua tag de afiliado)</span>
-          <input type="url" id="oferta-link" placeholder="https://s.shopee.com.br/..." required
-            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+          <input type="url" id="oferta-link" placeholder="Cole aqui o link de Mercado Livre, Shopee ou Amazon..." required autofocus
+            style="padding:10px; border:1px solid var(--rule); border-radius:2px; font-size:0.95rem;">
         </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
-          <span>Preço</span>
-          <input type="text" id="oferta-preco" placeholder="R$ 39,90"
-            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
-        </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
-          <span>Link da foto</span>
-          <input type="url" id="oferta-foto" placeholder="https://down-br.img.susercontent.com/..."
-            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
-        </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
-          <span>Nome do produto</span>
-          <input type="text" id="oferta-nome" placeholder="Ex: Fone Bluetooth com Cancelamento de Ruído"
-            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
-        </label>
+
+        <div>
+          <div class="chips-plataforma" id="chips-plataforma">
+            ${PLATAFORMAS.map(p => `<button type="button" class="chip-plataforma" data-plataforma="${p.chave}">${p.nome}</button>`).join('')}
+          </div>
+          <div class="dica-auto" id="dica-plataforma-auto"></div>
+        </div>
+
         <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
           <span>Categoria</span>
           <select id="oferta-categoria" style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
@@ -374,14 +402,67 @@
             <option value="bebe">Bebê</option>
           </select>
         </label>
+
+        <details class="mais-detalhes">
+          <summary>+ Mais detalhes (opcional, mas ajuda a vender)</summary>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:4px;">
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+              <span>Preço</span>
+              <input type="text" id="oferta-preco" placeholder="R$ 39,90"
+                style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+              <span>Link da foto</span>
+              <input type="url" id="oferta-foto" placeholder="https://..."
+                style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+              <span>Nome do produto</span>
+              <input type="text" id="oferta-nome" placeholder="Ex: Fone Bluetooth com Cancelamento de Ruído"
+                style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            </label>
+          </div>
+        </details>
+
         <button type="button" class="btn-principal" id="oferta-enviar">Adicionar à fila</button>
         <div id="oferta-status" style="font-size:0.82rem;"></div>
       </div>
     `;
     modalOverlay.classList.remove('oculto');
 
+    const inputLink = document.getElementById('oferta-link');
+    const chipsWrap = document.getElementById('chips-plataforma');
+    const dicaAuto = document.getElementById('dica-plataforma-auto');
+    let plataformaEscolhida = null;
+    let escolhaManual = false;
+
+    function marcarChip(chave) {
+      plataformaEscolhida = chave;
+      chipsWrap.querySelectorAll('.chip-plataforma').forEach(btn => {
+        btn.classList.toggle('ativo', btn.dataset.plataforma === chave);
+      });
+    }
+
+    chipsWrap.querySelectorAll('.chip-plataforma').forEach(btn => {
+      btn.addEventListener('click', () => {
+        escolhaManual = true;
+        dicaAuto.textContent = '';
+        marcarChip(btn.dataset.plataforma);
+      });
+    });
+
+    // Detecta a plataforma sozinho a partir do link colado — Atos so troca se o
+    // palpite vier errado, clicando em outro chip.
+    inputLink.addEventListener('input', () => {
+      if (escolhaManual) return;
+      const chave = detectarPlataforma(inputLink.value.trim());
+      if (!chave) return;
+      marcarChip(chave);
+      dicaAuto.textContent = 'detectado automaticamente pelo link — clique em outro botão pra corrigir';
+    });
+
     document.getElementById('oferta-enviar').addEventListener('click', async () => {
-      const link = document.getElementById('oferta-link').value.trim();
+      const link = inputLink.value.trim();
       const preco = document.getElementById('oferta-preco').value.trim();
       const foto = document.getElementById('oferta-foto').value.trim();
       const nome = document.getElementById('oferta-nome').value.trim();
@@ -393,6 +474,8 @@
         status.style.color = 'var(--tag-red)';
         return;
       }
+      const chaveFinal = plataformaEscolhida || detectarPlataforma(link) || 'outra';
+      const nomePlataforma = PLATAFORMAS.find(p => p.chave === chaveFinal)?.nome || 'Outra loja';
 
       try {
         await addDoc(collection(db, 'fila_pendente'), {
@@ -401,15 +484,20 @@
           foto_nome: foto || null,
           nota: nome || null,
           categoria,
-          plataforma: 'Shopee',
+          plataforma: nomePlataforma,
           criado_em: serverTimestamp()
         });
         status.textContent = 'Enviado! Publica sozinho em alguns minutos.';
         status.style.color = 'var(--ok, green)';
-        document.getElementById('oferta-link').value = '';
+        inputLink.value = '';
         document.getElementById('oferta-preco').value = '';
         document.getElementById('oferta-foto').value = '';
         document.getElementById('oferta-nome').value = '';
+        escolhaManual = false;
+        plataformaEscolhida = null;
+        chipsWrap.querySelectorAll('.chip-plataforma').forEach(btn => btn.classList.remove('ativo'));
+        dicaAuto.textContent = '';
+        inputLink.focus();
       } catch (e) {
         status.textContent = 'Erro ao enviar: ' + e.message;
         status.style.color = 'var(--tag-red)';

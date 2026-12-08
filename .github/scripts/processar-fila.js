@@ -56,6 +56,27 @@ function slugify(texto) {
     .replace(/-+$/g, '');
 }
 
+// Mesma deteccao usada no formulario do painel (duplicada aqui de proposito: o painel
+// roda no navegador, isso roda no Actions — nao da pra compartilhar modulo sem build step).
+const PISTAS_PLATAFORMA = [
+  { chave: 'ml', pistas: ['mercadolivre', 'mercadolibre', 'ml.com'] },
+  { chave: 'shopee', pistas: ['shopee'] },
+  { chave: 'amazon', pistas: ['amazon', 'amzn'] }
+];
+
+function plataformaKey(item) {
+  const texto = String(item.plataforma || '').toLowerCase();
+  if (texto.includes('mercado')) return 'ml';
+  if (texto.includes('shopee')) return 'shopee';
+  if (texto.includes('amazon')) return 'amazon';
+  try {
+    const host = new URL(item.link).hostname.toLowerCase();
+    const achada = PISTAS_PLATAFORMA.find(p => p.pistas.some(pista => host.includes(pista)));
+    if (achada) return achada.chave;
+  } catch { /* link invalido — cai no fallback */ }
+  return 'outra';
+}
+
 function montarCardHtml(item, expiraISO) {
   const categoria = CAT_LABEL[item.categoria] ? item.categoria : CAT_PADRAO;
   const nome = item.nota && item.nota.trim() ? item.nota.trim() : labelFallback(item);
@@ -65,12 +86,13 @@ function montarCardHtml(item, expiraISO) {
   const precoBloco = item.preco && String(item.preco).trim()
     ? `\n      <div class="price-row">\n        <span class="price">${escapeHtml(item.preco)}</span>\n      </div>`
     : '';
+  const plataforma = plataformaKey(item);
 
-  return `    <div class="card" data-cat="${categoria}" data-link="${item.link}" data-expira="${expiraISO}" data-criado="${item.criado_em}">
+  return `    <div class="card" data-cat="${categoria}" data-plataforma="${plataforma}" data-link="${item.link}" data-expira="${expiraISO}" data-criado="${item.criado_em}">
       <span class="eyebrow">${CAT_LABEL[categoria]}</span>
       ${fotoTag}
       <h3>${escapeHtml(nome)}</h3>${precoBloco}
-      <span class="source">${escapeHtml(item.plataforma || '')}</span>
+      <span class="source source-${plataforma}">${escapeHtml(item.plataforma || '')}</span>
       <a class="cta" href="${item.link}" target="_blank" rel="noopener sponsored">Ver oferta <span aria-hidden="true">&rarr;</span></a>
     </div>\n`;
 }
