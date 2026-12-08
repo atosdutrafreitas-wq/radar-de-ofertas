@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-08: comandos do painel: editado "Echo Dot (5ª geração)".
+
 - 2026-12-08: publicados 1 item(ns): "Echo Dot (5ª geração)" (359,00). gerados 1 post(s) no blog.
 
 - 2026-12-08: publicados 1 item(ns): "Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas" (R$ 41,00). gerados 1 post(s) no blog. [teste de publicação local, validando a liberação de Mercado Livre/Amazon]
