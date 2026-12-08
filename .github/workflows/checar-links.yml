@@ -1,0 +1,48 @@
+name: Checar validade dos links publicados
+
+on:
+  schedule:
+    # 1x/dia — checagem de link visita cada site externo, nao faz sentido rodar a cada 15min
+    - cron: '0 13 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: checar-links
+  cancel-in-progress: false
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configura Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instala dependencias do script
+        working-directory: .github/scripts
+        run: npm install --no-audit --no-fund
+
+      - name: Checa cada link publicado e remove os mortos (404)
+        run: node .github/scripts/checar-links.js
+
+      - name: Commita e publica, se houve mudanca
+        run: |
+          git config user.name "radar-de-ofertas-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nada para commitar."
+          else
+            git commit -m "Checagem diaria: remove links mortos"
+            git push
+          fi
