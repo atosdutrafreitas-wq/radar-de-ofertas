@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-08: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (8 cards ativos, todos expiram em 2026-12-10). Gerados roteiros sociais (`blog/roteiros/`) para 10 artigos publicados do blog que ainda não tinham script: bola-de-volei-mikasa, cortina-de-led-fio-de-fada, creatina-monohidratada-dark-lab, ddpai-n1-camera-veicular, echo-dot-5-geracao, kit-5-potes-de-vidro-gato-panda, kit-organizador-de-mesa-4-em-1, mochila-viagem-executiva, pisca-pisca-natal-100-leds, stanley-copo-quencher. `mouses-programador.html` seguiu marcado "Rascunho — não publicado" e foi ignorado.
+
 - 2026-12-08: fila `fila/` vazia, nenhum item novo pendente (já processada pela automação do GitHub Actions nas execuções anteriores de hoje). Nenhum card no `index.html` com `data-expira` vencido nesta execução.
 
 - 2026-12-08: publicados 2 item(ns): "Bola de Vôlei Mikasa Praia Tamanho 5 Branco e Amarelo" (137,00), "Pisca Pisca Natal 100 Leds 10m Prova D'água 8 Funções Cores" (19,90). gerados 2 post(s) no blog. comandos do painel: editado "Stanley Copo Quencher Rose Quartz 1.18L", editado "Creatina Monohidratada Pura 300g Dark Lab - 100% Pura", editado "Kit com 5 Potes de Vidro Gato Panda, 640 ml, Retangular, com Tampa Hermética, Azul", editado "Ddpai N1 Dual Câmera Veicular 1296p+1080p Uber Nightvis App".
