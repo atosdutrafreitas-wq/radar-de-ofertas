@@ -1,0 +1,44 @@
+name: Fallback - mais vendidos da Amazon
+
+on:
+  schedule:
+    # 23h UTC (20h em Brasília) — so dispara se nada foi publicado no dia ate essa hora
+    - cron: '0 23 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: processar-fila
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configura Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Busca os mais vendidos da Amazon (so se nada saiu hoje)
+        run: node .github/scripts/buscar-mais-vendidos-amazon.js
+
+      - name: Commita e publica, se houve mudanca
+        run: |
+          git config user.name "radar-de-ofertas-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nada para commitar."
+          else
+            git commit -m "Fallback: adiciona mais vendidos da Amazon a fila"
+            git push
+          fi

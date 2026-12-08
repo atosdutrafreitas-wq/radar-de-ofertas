@@ -408,6 +408,50 @@ function processarComandos($, $grid, comandos) {
   return { aplicados, naoEncontrados };
 }
 
+// Preenche nota (titulo) e foto sozinho pra link de produto da Amazon, lendo a propria
+// pagina publica — testado e funciona sem bloqueio. Preco NAO e extraido aqui de proposito:
+// o HTML da Amazon muda de layout conforme o produto/experimento, e um regex generico ja
+// mostrou risco real de pegar o preco de outro produto da mesma pagina (recomendados) em vez
+// do produto certo. Melhor deixar sem preco (o card mostra "sem foto"-like, sem numero) do
+// que publicar um preco errado.
+async function enriquecerAmazon(item) {
+  if (plataformaKey(item) !== 'amazon') return item;
+  if (item.nota && item.foto_nome) return item; // ja tem os dois, nao precisa buscar
+  try {
+    // Varios itens seguidos (ex.: fallback dos 10 mais vendidos) na sequencia derrubam a
+    // taxa de sucesso — testado: 10 pedidos sem pausa trouxe pagina "curta"/bloqueada em 8
+    // de 10. Uma pausa curta antes de cada busca reduz bastante isso.
+    await new Promise(r => setTimeout(r, 3000));
+    const resp = await fetch(item.link, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+        'accept-language': 'pt-BR,pt;q=0.9'
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!resp.ok) return item;
+    const html = await resp.text();
+    if (html.length < 20000) {
+      // Pagina "curta" de verdade e sinal de bloqueio temporario, nao de produto sem dados.
+      console.log(`Aviso: página da Amazon veio curta (${html.length} bytes, provável bloqueio temporário) pra ${item.link} — publica sem título/foto automáticos desta vez.`);
+      return item;
+    }
+    const atualizado = { ...item };
+    if (!atualizado.nota) {
+      const t = html.match(/<span id="productTitle"[^>]*>([^<]+)<\/span>/);
+      if (t) atualizado.nota = limparTexto(t[1]);
+    }
+    if (!atualizado.foto_nome) {
+      const img = html.match(/"hiRes":"(https:[^"]+)"/) || html.match(/<meta property="og:image" content="([^"]+)"/);
+      if (img) atualizado.foto_nome = img[1];
+    }
+    return atualizado;
+  } catch (e) {
+    console.log(`Aviso: nao deu pra buscar dados da Amazon pra ${item.link} (${e.message}) — publica so com o que foi informado.`);
+    return item;
+  }
+}
+
 async function main() {
   gerarSitemap();
   const pendentesArquivo = lerItensPendentesArquivo();
@@ -447,7 +491,7 @@ async function main() {
       }
       const criado = dados.criado_em || new Date().toISOString();
       const expira = new Date(new Date(criado).getTime() + 48 * 3600 * 1000).toISOString();
-      const item = { ...dados, criado_em: criado };
+      const item = await enriquecerAmazon({ ...dados, criado_em: criado });
 
       novosCardsHtml.push(montarCardHtml(item, expira));
       itensParaTelegram.push(item);
