@@ -1,15 +1,24 @@
 <!DOCTYPE html><html lang="pt-BR"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Achados selecionados em Mercado Livre, Shopee e Amazon. Veja as ofertas do Radar de Ofertas e acompanhe pelo Instagram.">
+<link rel="canonical" href="https://atosdutrafreitas-wq.github.io/radar-de-ofertas/">
 <title>Radar de Ofertas</title>
 <meta property="og:title" content="Radar de Ofertas">
 <meta property="og:description" content="Curadoria de ofertas — achados da semana em Mercado Livre, Shopee e Amazon.">
 <meta property="og:url" content="https://atosdutrafreitas-wq.github.io/radar-de-ofertas/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://atosdutrafreitas-wq.github.io/radar-de-ofertas/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Radar de Ofertas","url":"https://atosdutrafreitas-wq.github.io/radar-de-ofertas/","inLanguage":"pt-BR"}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B0E13">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
 <style>
-  :root{
+  :root{ --font-display:'Barlow Condensed','Bahnschrift','Arial Narrow',sans-serif; --font-body:'Inter','Segoe UI',system-ui,sans-serif; 
     --paper:#0B0E13;
     --paper-raised:#12161E;
     --ink:#E9EEF3;
@@ -20,7 +29,7 @@
     --gold:#22E6C8;
     --savings:#39FF88;
     --focus:#5B8CFF;
-    --font-mono:'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace;
+    --font-mono:'JetBrains Mono','Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace;
   }
 
   *{box-sizing:border-box;}
@@ -28,12 +37,11 @@
     margin:0;
     background:var(--paper);
     color:var(--ink);
-    font-family:'Calibri','Segoe UI',system-ui,sans-serif;
+    font-family:var(--font-body);
     -webkit-font-smoothing:antialiased;
   }
   .display{
-    font-family:'Bahnschrift','Arial Narrow',sans-serif;
-    font-variation-settings:'wght' 700, 'wdth' 85;
+    font-family:var(--font-display);
     letter-spacing:0.01em;
   }
   a{color:inherit;}
@@ -62,7 +70,7 @@
   }
   .masthead .issue{
     text-align:right; font-size:0.85rem; color:var(--ink-soft);
-    font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.08em;
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.08em;
   }
   .frame{
     position:absolute; width:16px; height:16px; border:2px solid var(--gold); opacity:0.6;
@@ -120,7 +128,7 @@
     display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;
   }
   .filters button{
-    font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.06em;
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.06em;
     font-size:0.76rem; padding:7px 14px;
     background:transparent; border:1.5px solid var(--ink); color:var(--ink);
     cursor:pointer; border-radius:2px; transition:transform 120ms ease;
@@ -157,7 +165,7 @@
   .card .tag{
     position:absolute; top:0; right:0;
     background:var(--tag-red); color:var(--tag-red-ink);
-    font-family:'Bahnschrift',sans-serif; font-weight:700;
+    font-family:var(--font-display); font-weight:700;
     font-size:0.72rem; padding:4px 9px 3px;
     clip-path:polygon(0 0,100% 0,100% 100%,0 0);
     line-height:1.3;
@@ -165,7 +173,7 @@
   .card .tag-novo{
     position:absolute; top:0; left:0;
     background:var(--savings); color:var(--tag-red-ink);
-    font-family:'Bahnschrift',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+    font-family:var(--font-display); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
     font-size:0.68rem; padding:4px 10px 3px;
     clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
     line-height:1.3;
@@ -183,7 +191,7 @@
   }
   @media (prefers-reduced-motion:reduce){ .card .tag-novo::after{ animation:none; display:none; } }
   .card .eyebrow{
-    font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.1em;
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.1em;
     font-size:0.68rem; color:var(--ink-soft);
   }
   .card h3{ margin:0; font-size:1.05rem; line-height:1.25; text-wrap:balance;}
@@ -195,18 +203,18 @@
     display:flex; align-items:baseline; gap:8px; margin-top:auto; padding-top:6px;
     font-variant-numeric:tabular-nums;
   }
-  .card .price{ font-family:'Bahnschrift',sans-serif; font-weight:700; font-size:1.3rem; }
+  .card .price{ font-family:var(--font-display); font-weight:700; font-size:1.3rem; }
   .card .was{ text-decoration:line-through; color:var(--ink-soft); font-size:0.82rem; }
-  .card .savings{ color:var(--savings); font-size:0.76rem; font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.04em; }
+  .card .savings{ color:var(--savings); font-size:0.76rem; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.04em; }
   .card .source{ font-size:0.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-top:auto; font-weight:700; }
   .card .source-ml{ color:#FFE600; }
   .card .source-shopee{ color:#FF6B35; }
   .card .source-amazon{ color:#FF9900; }
-  .card .timestamp{ font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.08em; font-size:0.68rem; color:var(--ink-soft); }
+  .card .timestamp{ font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.08em; font-size:0.68rem; color:var(--ink-soft); }
   .card .cta{
     margin-top:8px; display:inline-flex; justify-content:space-between; align-items:center;
     background:var(--gold); color:var(--paper);
-    font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.05em; font-size:0.8rem;
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.05em; font-size:0.8rem;
     padding:9px 12px; text-decoration:none;
     transition:transform 180ms ease, box-shadow 180ms ease;
   }
@@ -239,7 +247,7 @@
     border:1.5px solid var(--tag-red); color:var(--tag-red);
     padding:5px 14px; border-radius:999px;
     text-transform:uppercase; letter-spacing:0.05em; font-size:0.72rem;
-    font-family:'Bahnschrift',sans-serif;
+    font-family:var(--font-display);
     transition:transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
   }
   footer .site-nav a.cta-pill:hover, footer .site-nav a.cta-pill:focus-visible{
@@ -273,7 +281,7 @@
   }
   @media (prefers-reduced-motion:reduce){ .captura-banner{ animation:none; } }
   .captura-banner h2{
-    margin:0; font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.04em;
+    margin:0; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.04em;
     font-size:1.05rem; color:var(--gold);
   }
   .captura-banner p{ margin:0; color:var(--ink-soft); font-size:0.88rem; max-width:480px; }
@@ -296,15 +304,97 @@
     display:flex; flex-direction:column; align-items:center; gap:8px;
   }
   .advertiser-banner h2{
-    margin:0; font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.04em;
+    margin:0; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.04em;
     font-size:1.15rem; color:var(--tag-red);
   }
   .advertiser-banner p{ margin:0; color:var(--ink-soft); font-size:0.9rem; max-width:480px; }
   .advertiser-banner .cta{ margin-top:6px; justify-content:center; gap:8px; }
 
+  /* ordenacao, secao de ofertas antigas e compartilhar */
+  .toolbar{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:26px; }
+  .toolbar .filters{ margin-bottom:0; }
+  .ordem{ display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--ink-soft); font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.06em; }
+  .ordem select{ background:var(--paper-raised); color:var(--ink); border:1.5px solid var(--rule); padding:7px 10px; font-family:inherit; font-size:0.82rem; border-radius:2px; }
+  .titulo-arquivo{ grid-column:1 / -1; margin:14px 0 0; padding-top:14px; border-top:1px dashed var(--rule); }
+  .titulo-arquivo h2{ margin:0 0 4px; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.05em; font-size:1rem; }
+  .titulo-arquivo p{ margin:0; font-size:0.82rem; color:var(--ink-soft); }
+  .card[data-status="arquivada"] .photo{ filter:grayscale(0.55); }
+  .card .aviso-arquivo{ font-size:0.74rem; color:var(--tag-red); }
+  .card .share{ font-size:0.74rem; color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--rule); align-self:flex-start; }
+  .card .share:hover, .card .share:focus-visible{ color:var(--gold); }
+  .vazio-geral{ grid-column:1 / -1; border:1px dashed var(--rule); padding:26px 20px; text-align:center; color:var(--ink-soft); font-size:0.9rem; line-height:1.5; }
+  .captura-banner .links-canais{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .captura-banner .links-canais a{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    background:var(--gold); color:var(--paper);
+    font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.05em; font-size:0.8rem;
+    padding:9px 14px;
+  }
+  .captura-banner .links-canais a:hover, .captura-banner .links-canais a:focus-visible{ box-shadow:0 0 16px rgba(34,230,200,0.5); }
+
   @media (prefers-reduced-motion:no-preference){
     .card{ transition:transform .15s ease, box-shadow .15s ease; }
     .card:hover{ transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,0.12); }
+  }
+
+  /* ===== v2: ofertas primeiro, textos maiores, cards com desconto ===== */
+  :root{ --ink-soft:#A8B3C2; }
+  .wrap{ padding:18px 16px 48px; }
+  .masthead{ padding:14px 18px 10px; }
+  .masthead h1{ font-size:clamp(1.9rem,6vw,3rem); line-height:1; }
+  .masthead .kicker{ font-size:0.7rem; margin-bottom:4px; }
+  .masthead .issue{ font-size:0.8rem; }
+  .rule-row{ padding:6px 0 12px; margin-bottom:14px; font-size:0.82rem; }
+  .canais-topo{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .canais-topo:empty{ display:none; }
+  .canais-topo a{
+    display:inline-flex; align-items:center; text-decoration:none;
+    background:var(--gold); color:var(--paper);
+    font-family:var(--font-display); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+    font-size:0.9rem; padding:8px 14px;
+  }
+  .canais-topo a:hover, .canais-topo a:focus-visible{ box-shadow:0 0 16px rgba(34,230,200,0.5); }
+  .busca-campo input{ padding:13px 14px; font-size:1rem; }
+  .filters{ margin-bottom:0; }
+  .filters button{ font-size:0.85rem; padding:9px 14px; }
+  .toolbar{ margin-bottom:18px; }
+  .card .eyebrow{ font-size:0.74rem; }
+  .card h3{ font-size:1.08rem; }
+  .card .price-row{ flex-wrap:wrap; }
+  .card .price{ font-size:1.55rem; }
+  .card .was{ font-size:0.92rem; }
+  .card .source{ font-size:0.78rem; }
+  .card .timestamp{ font-size:0.74rem; }
+  .card .cta{ padding:12px 14px; font-size:0.95rem; font-weight:700; }
+  .card .tag{
+    top:40px; right:18px; z-index:2; clip-path:none; border-radius:2px;
+    font-family:var(--font-display); font-weight:700; font-size:1rem; padding:3px 9px; line-height:1.2;
+  }
+  .card .tag-novo{ top:40px; left:18px; z-index:2; clip-path:none; border-radius:2px; }
+  .captura-form button{
+    background:var(--gold); color:var(--paper); border:none; cursor:pointer;
+    font-family:var(--font-display); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+    font-size:0.95rem; padding:12px 20px;
+  }
+  .captura-form button:hover, .captura-form button:focus-visible{ box-shadow:0 0 16px rgba(34,230,200,0.5); }
+  .captura-form button:disabled{ opacity:0.6; cursor:default; }
+  @media (max-width:560px){
+    .canais-topo a{ flex:1 1 0; justify-content:center; text-align:center; font-size:0.82rem; padding:9px 6px; }
+  }
+  .captura-banner{ margin-top:34px; }
+  .advertiser-banner{ margin-top:0; }
+  @media (max-width:560px){
+    .grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .card{ padding:10px; gap:6px; }
+    .card h3{ font-size:0.95rem; }
+    .card .price{ font-size:1.3rem; }
+    .card .cta{ padding:10px 8px; font-size:0.85rem; }
+    .card .tag{ top:34px; right:12px; font-size:0.9rem; }
+    .card .tag-novo{ top:34px; left:12px; }
+    .card .share{ font-size:0.7rem; }
+    .toolbar{ flex-direction:column; align-items:stretch; }
+    .ordem{ justify-content:space-between; }
+    .masthead{ padding:12px 12px 8px; }
   }
 </style>
 </head>
@@ -327,26 +417,14 @@
     <span>Ofertas selecionadas</span>
   </div>
 
-  <div class="captura-banner" id="captura-banner">
-    <h2>Não perca nenhum achado</h2>
-    <p>Deixa seu e-mail ou WhatsApp aqui que a gente te avisa quando sair oferta boa.</p>
-    <form id="captura-form" class="captura-form" novalidate="">
-      <label class="busca-campo">
-        <input type="text" id="captura-contato" placeholder="Seu e-mail ou WhatsApp" autocomplete="off" required="">
-      </label>
-      <label class="busca-campo">
-        <input type="text" id="captura-nome" placeholder="Nome (opcional)" autocomplete="off">
-      </label>
-      <button type="submit" class="cta">Quero receber <span aria-hidden="true">→</span></button>
-    </form>
-    <div class="captura-feedback" id="captura-feedback" role="status" aria-live="polite"></div>
-  </div>
+  <div class="canais-topo" id="links-canais"></div>
 
   <div class="filters-sticky" id="filters-sticky">
     <label class="busca-campo">
       <input type="text" id="busca-input" placeholder="Buscar produto ou serviço (3+ letras)…" autocomplete="off">
     </label>
 
+  <div class="toolbar">
     <div class="filters" id="filters">
       <button class="active" data-cat="all">Todos</button>
       <button data-cat="alta">Em Alta</button>
@@ -361,6 +439,13 @@
       <button data-plat="shopee">Shopee</button>
       <button data-plat="amazon">Amazon</button>
     </div>
+    <label class="ordem">Ordenar
+      <select id="ordem">
+        <option value="recentes">Mais recentes</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+      </select>
+    </label>
   </div>
   <div class="vazio-busca" id="vazio-busca" style="display:none;">Nada encontrado por aqui ainda — tenta outro termo.</div>
 
@@ -370,15 +455,17 @@
     <a class="cta" href="anuncie.html">Anuncie Aqui <span aria-hidden="true">→</span></a>
   </div>
 
-  <div class="grid" id="grid">    <div class="card" data-cat="casa" data-plataforma="shopee" data-link="https://s.shopee.com.br/2qTCMn1zKZ" data-expira="2026-12-10T03:00:00.000Z" data-criado="2026-12-08T03:00:00.000Z">
+  <div class="grid" id="grid">    <div class="card" data-cat="casa" data-plataforma="amazon" data-link="https://www.amazon.com.br/Echo-Dot-5%C2%AA-gera%C3%A7%C3%A3o-Cor-Preta/dp/B09B8VGCR8?pd_rd_w=x0KNe&amp;content-id=amzn1.sym.49c30b43-6327-4205-bff7-940d62245e41&amp;pf_rd_p=49c30b43-6327-4205-bff7-940d62245e41&amp;pf_rd_r=X8Q7XD6VDNA754JBTAD8&amp;pd_rd_wg=ooLV5&amp;pd_rd_r=f9947be3-e470-461a-b870-3bfb4ac48a11&amp;pd_rd_i=B09B8VGCR8&amp;ref_=dossier_default_ref_B09B8VGCR8&amp;th=1" data-expira="2026-12-10T02:43:37.871Z" data-criado="2026-12-08T02:43:37.871Z">
       <span class="eyebrow">Casa</span>
-      <img class="photo" src="https://down-br.img.susercontent.com/file/br-11134207-820m2-momqrsynk1kze1.webp" alt="Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas" loading="lazy">
-      <h3>Kit Organizador de Mesa 4 em 1 Premium - Suporte Headset, Celular e Porta Canetas</h3>
+      <span class="tag">-45%</span>
+      <img class="photo" src="Echo Dot (Geração mais recente) _ O Echo Dot com o melhor som já lançado _ Cor Preta" alt="Echo Dot (5ª geração)" loading="lazy">
+      <h3>Echo Dot (5ª geração)</h3>
       <div class="price-row">
-        <span class="price">R$ 41,00</span>
+        <span class="price">359,00</span>
+        <span class="was">649,00</span>
       </div>
-      <span class="source source-shopee">Shopee</span>
-      <a class="cta" href="https://s.shopee.com.br/2qTCMn1zKZ" target="_blank" rel="noopener sponsored">Ver oferta <span aria-hidden="true">→</span></a>
+      <span class="source source-amazon">Amazon</span>
+      <a class="cta" href="https://www.amazon.com.br/Echo-Dot-5%C2%AA-gera%C3%A7%C3%A3o-Cor-Preta/dp/B09B8VGCR8?pd_rd_w=x0KNe&amp;content-id=amzn1.sym.49c30b43-6327-4205-bff7-940d62245e41&amp;pf_rd_p=49c30b43-6327-4205-bff7-940d62245e41&amp;pf_rd_r=X8Q7XD6VDNA754JBTAD8&amp;pd_rd_wg=ooLV5&amp;pd_rd_r=f9947be3-e470-461a-b870-3bfb4ac48a11&amp;pd_rd_i=B09B8VGCR8&amp;ref_=dossier_default_ref_B09B8VGCR8&amp;th=1" target="_blank" rel="noopener sponsored">Ver oferta <span aria-hidden="true">→</span></a>
     </div>
     
     
@@ -410,6 +497,27 @@
       <a class="cta" href="LINK_DO_ANUNCIO" target="_blank" rel="noopener sponsored"
          data-anuncio-id="ID_DO_ANUNCIO" data-parceiro-id="ID_DO_PARCEIRO">Ver oferta</a>
     -->
+  </div>
+
+  <div class="captura-banner" id="captura-banner">
+    <h2>Não perca nenhum achado</h2>
+    <p>Deixa seu e-mail ou WhatsApp aqui que a gente te avisa quando sair oferta boa.</p>
+    <form id="captura-form" class="captura-form" novalidate="">
+      <label class="busca-campo">
+        <input type="text" id="captura-contato" placeholder="Seu e-mail ou WhatsApp" autocomplete="off" required="">
+      </label>
+      <label class="busca-campo">
+        <input type="text" id="captura-nome" placeholder="Nome (opcional)" autocomplete="off">
+      </label>
+      <button type="submit" class="cta">Quero receber <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="captura-feedback" id="captura-feedback" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="advertiser-banner">
+    <h2>Sua marca pode estar aqui</h2>
+    <p>Alcance quem já está pronto pra comprar — anúncio sempre identificado, nunca misturado aos achados.</p>
+    <a class="cta" href="anuncie.html">Anuncie Aqui <span aria-hidden="true">→</span></a>
   </div>
 
   <footer>
@@ -546,6 +654,112 @@
       card.appendChild(selo);
     }
   });
+</script>
+<script src="site-config.js"></script>
+<script>
+  // Canais (Telegram/WhatsApp) — so aparecem se preenchidos em site-config.js
+  (function () {
+    var c = window.SITE_CONFIG || {};
+    var box = document.getElementById('links-canais');
+    function add(txt, href) {
+      if (!href) return;
+      var a = document.createElement('a');
+      a.className = 'cta'; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = txt;
+      box.appendChild(a);
+    }
+    add('Entrar no canal do Telegram', c.telegram);
+    add('Falar no WhatsApp', c.whatsapp);
+  })();
+
+  // Ofertas: separa as ativas (ate 48h) das publicadas recentemente, ordena e adiciona "compartilhar"
+  (function () {
+    var grid = document.getElementById('grid');
+    var select = document.getElementById('ordem');
+    var cardsTodos = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+
+    function preco(card) {
+      var el = card.querySelector('.price');
+      if (!el) return null;
+      var n = parseFloat(el.textContent.replace(/[^\d,]/g, '').replace(',', '.'));
+      return isNaN(n) ? null : n;
+    }
+    function criado(card) {
+      var t = new Date(card.getAttribute('data-criado')).getTime();
+      return isNaN(t) ? 0 : t;
+    }
+
+    if (!cardsTodos.length) {
+      var vazio = document.createElement('div');
+      vazio.className = 'vazio-geral';
+      vazio.textContent = 'Novas ofertas entram aqui assim que forem selecionadas. Enquanto isso, deixe seu contato acima ou siga o Radar no Instagram.';
+      grid.appendChild(vazio);
+      return;
+    }
+
+    var agora = Date.now();
+    cardsTodos.forEach(function (card) {
+      var exp = new Date(card.getAttribute('data-expira')).getTime();
+      var arquivada = !isNaN(exp) && exp < agora;
+      card.setAttribute('data-status', arquivada ? 'arquivada' : 'ativa');
+      if (arquivada) {
+        var aviso = document.createElement('span');
+        aviso.className = 'aviso-arquivo';
+        aviso.textContent = 'Publicada há mais de 48 h — o preço pode ter mudado, confira na loja.';
+        var cta = card.querySelector('.cta');
+        if (cta) card.insertBefore(aviso, cta); else card.appendChild(aviso);
+      }
+      var link = card.getAttribute('data-link');
+      if (link) {
+        var nome = (card.querySelector('h3') || {}).textContent || 'Oferta';
+        var p = card.querySelector('.price');
+        var msg = nome + (p ? ' — ' + p.textContent : '') + '\n' + link;
+        var a = document.createElement('a');
+        a.className = 'share';
+        a.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Compartilhar no WhatsApp';
+        card.appendChild(a);
+      }
+    });
+
+    var titulo = document.createElement('div');
+    titulo.className = 'titulo-arquivo';
+    titulo.id = 'titulo-arquivo';
+    titulo.innerHTML = '<h2>Publicadas recentemente</h2><p>Ofertas que já passaram de 48 horas. Os preços podem ter mudado.</p>';
+
+    function ordenar() {
+      var modo = select.value;
+      function cmp(a, b) {
+        if (modo === 'menor' || modo === 'maior') {
+          var pa = preco(a), pb = preco(b);
+          if (pa === null && pb !== null) return 1;
+          if (pb === null && pa !== null) return -1;
+          if (pa !== null && pb !== null && pa !== pb) return modo === 'menor' ? pa - pb : pb - pa;
+        }
+        return criado(b) - criado(a);
+      }
+      var ativas = cardsTodos.filter(function (c) { return c.getAttribute('data-status') === 'ativa'; }).sort(cmp);
+      var arquivadas = cardsTodos.filter(function (c) { return c.getAttribute('data-status') === 'arquivada'; }).sort(cmp);
+      ativas.forEach(function (c) { grid.appendChild(c); });
+      if (arquivadas.length) {
+        grid.appendChild(titulo);
+        arquivadas.forEach(function (c) { grid.appendChild(c); });
+      }
+      atualizarTituloArquivo();
+    }
+    function atualizarTituloArquivo() {
+      var algum = cardsTodos.some(function (c) {
+        return c.getAttribute('data-status') === 'arquivada' && c.style.display !== 'none';
+      });
+      titulo.style.display = algum ? '' : 'none';
+    }
+    select.addEventListener('change', ordenar);
+    document.getElementById('filters').addEventListener('click', function () { setTimeout(atualizarTituloArquivo, 0); });
+    document.getElementById('filters-plataforma').addEventListener('click', function () { setTimeout(atualizarTituloArquivo, 0); });
+    document.getElementById('busca-input').addEventListener('input', function () { setTimeout(atualizarTituloArquivo, 0); });
+    ordenar();
+  })();
 </script>
 <script type="module" src="cliques.js"></script>
 <script type="module" src="captura.js"></script>

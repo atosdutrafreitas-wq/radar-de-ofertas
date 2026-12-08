@@ -25,6 +25,97 @@ const CONTEXTO_CATEGORIA = {
   bebe: 'Pra produtos infantis, segurança e conforto vêm antes de qualquer outro critério — confira se o material é apropriado pra idade da criança e a tabela de tamanho/faixa etária informada pelo vendedor, já que costuma variar bastante entre fornecedores.'
 };
 
+
+// Titulos vindos de marketplaces chegam com entidades quebradas ("E # 39 ; s") e espacos
+// antes de pontuacao. Limpa so isso — nunca reescreve o nome que o dono informou.
+function limparTexto(t) {
+  return String(t || '')
+    .replace(/&amp;#39;|&#39;/g, "'")
+    .replace(/\s*#\s*39\s*;\s*/g, "'")
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function nomeOferta(item) {
+  return item.nota && item.nota.trim() ? limparTexto(item.nota) : labelFallback(item);
+}
+
+// Aviso opcional no Telegram (gratuito). So roda se TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID
+// existirem como secrets do repositorio; sem eles, nada e enviado e o resto segue normal.
+async function enviarTelegram(item) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return;
+  const nome = nomeOferta(item);
+  const linhas = [
+    `🔥 <b>${escapeHtml(nome)}</b>`,
+    item.preco && String(item.preco).trim()
+      ? `💰 ${escapeHtml(item.preco)}${descontoPct(item) !== null ? ` (de ${escapeHtml(item.preco_original)}, -${descontoPct(item)}%)` : ''}`
+      : null,
+    item.plataforma ? `🛒 ${escapeHtml(item.plataforma)}` : null,
+    `👉 ${escapeHtml(item.link)}`,
+    '',
+    '<i>Como afiliado, posso ganhar comissão sem custo extra pra você. O preço pode mudar: confira na loja.</i>'
+  ].filter(l => l !== null);
+  const texto = linhas.join('\n');
+  const usaFoto = item.foto_nome && /^https?:\/\//.test(item.foto_nome) && !/\.webp(\?|$)/i.test(item.foto_nome);
+  const url = `https://api.telegram.org/bot${token}/${usaFoto ? 'sendPhoto' : 'sendMessage'}`;
+  const corpo = usaFoto
+    ? { chat_id: chat, photo: item.foto_nome, caption: texto.slice(0, 1000), parse_mode: 'HTML' }
+    : { chat_id: chat, text: texto, parse_mode: 'HTML', disable_web_page_preview: false };
+  try {
+    let r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+    if (!r.ok && usaFoto) {
+      // foto recusada pelo Telegram: cai para texto simples
+      r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: chat, text: texto, parse_mode: 'HTML' })
+      });
+    }
+    console.log(r.ok ? `Telegram: enviado "${nome}".` : `Telegram: falhou (${r.status}) para "${nome}".`);
+  } catch (e) {
+    console.log(`Telegram: erro de rede (${e.message}) — seguindo sem enviar.`);
+  }
+}
+
+// sitemap.xml deterministico (sem datas) para so gerar diff quando algo muda de verdade.
+function gerarSitemap() {
+  const paginas = ['', 'sobre.html', 'servicos.html', 'anuncie.html', 'cadastro-anunciante.html',
+    'contato.html', 'faq.html', 'politica-afiliados.html', 'privacidade.html', 'blog/'];
+  if (fs.existsSync(BLOG_DIR)) {
+    fs.readdirSync(BLOG_DIR).filter(f => f.endsWith('.html') && f !== 'index.html').sort().forEach(f => {
+      const html = fs.readFileSync(path.join(BLOG_DIR, f), 'utf8');
+      if (!/Rascunho — não publicado/.test(html)) paginas.push(`blog/${f}`);
+    });
+  }
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    paginas.map(p => `  <url><loc>${SITE_URL}/${p}</loc></url>`).join('\n') + '\n</urlset>\n';
+  const alvo = path.join(REPO, 'sitemap.xml');
+  if (!fs.existsSync(alvo) || fs.readFileSync(alvo, 'utf8') !== xml) fs.writeFileSync(alvo, xml);
+}
+
+// Ofertas expiradas (48h) ficam no site como "publicadas recentemente" e so saem depois disto.
+const ARQUIVO_DIAS = 30;
+
+
+// "R$ 1.234,56" -> 1234.56 (null se nao der pra ler)
+function numPreco(txt) {
+  const limpo = String(txt || '').replace(/[^\d,.]/g, '');
+  if (!limpo) return null;
+  const n = parseFloat(limpo.replace(/\./g, '').replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+// Desconto so existe se o dono informou os DOIS valores e o original e maior que o atual.
+function descontoPct(item) {
+  const atual = numPreco(item.preco);
+  const original = numPreco(item.preco_original);
+  if (atual === null || original === null || original <= atual) return null;
+  const pct = Math.round((1 - atual / original) * 100);
+  return pct >= 1 ? pct : null;
+}
+
 function hoje() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -79,17 +170,21 @@ function plataformaKey(item) {
 
 function montarCardHtml(item, expiraISO) {
   const categoria = CAT_LABEL[item.categoria] ? item.categoria : CAT_PADRAO;
-  const nome = item.nota && item.nota.trim() ? item.nota.trim() : labelFallback(item);
+  const nome = nomeOferta(item);
   const fotoTag = item.foto_nome
     ? `<img class="photo" src="${item.foto_nome}" alt="${escapeHtml(nome)}" loading="lazy">`
     : `<div class="no-photo">sem foto</div>`;
+  const pct = descontoPct(item);
+  const riscado = pct !== null ? `\n        <span class="was">${escapeHtml(item.preco_original)}</span>` : '';
+  const seloDesconto = pct !== null ? `\n      <span class="tag">-${pct}%</span>` : '';
   const precoBloco = item.preco && String(item.preco).trim()
-    ? `\n      <div class="price-row">\n        <span class="price">${escapeHtml(item.preco)}</span>\n      </div>`
+    ? `\n      <div class="price-row">\n        <span class="price">${escapeHtml(item.preco)}</span>${riscado}\n      </div>`
     : '';
   const plataforma = plataformaKey(item);
+  const altaAttr = item.alta ? ' data-alta="1"' : '';
 
-  return `    <div class="card" data-cat="${categoria}" data-plataforma="${plataforma}" data-link="${item.link}" data-expira="${expiraISO}" data-criado="${item.criado_em}">
-      <span class="eyebrow">${CAT_LABEL[categoria]}</span>
+  return `    <div class="card" data-cat="${categoria}" data-plataforma="${plataforma}"${altaAttr} data-link="${item.link}" data-expira="${expiraISO}" data-criado="${item.criado_em}">
+      <span class="eyebrow">${CAT_LABEL[categoria]}</span>${seloDesconto}
       ${fotoTag}
       <h3>${escapeHtml(nome)}</h3>${precoBloco}
       <span class="source source-${plataforma}">${escapeHtml(item.plataforma || '')}</span>
@@ -113,34 +208,37 @@ function montarPostBlogHtml({ titulo, descricao, urlPost, contexto, item }) {
 <link rel="manifest" href="../manifest.json">
 <meta name="theme-color" content="#0B0E13">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root{ --paper:#0B0E13; --paper-raised:#12161E; --ink:#E9EEF3; --ink-soft:#8D98A8; --rule:#232B36; --tag-red:#FF2E7A; --tag-red-ink:#1A0410; --gold:#22E6C8; --savings:#39FF88; --focus:#5B8CFF; --font-mono:'Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace; }
+  :root{ --paper:#0B0E13; --paper-raised:#12161E; --ink:#E9EEF3; --ink-soft:#8D98A8; --rule:#232B36; --tag-red:#FF2E7A; --tag-red-ink:#1A0410; --gold:#22E6C8; --savings:#39FF88; --focus:#5B8CFF; --font-mono:'JetBrains Mono','Cascadia Code','Consolas','SFMono-Regular',Menlo,monospace; }
   *{box-sizing:border-box;}
-  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Calibri','Segoe UI',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
-  .display{ font-family:'Bahnschrift','Arial Narrow',sans-serif; font-variation-settings:'wght' 700, 'wdth' 85; letter-spacing:0.01em; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
+  .display{ font-family:var(--font-display); letter-spacing:0.01em; }
   a{ color:inherit; }
   :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
   .wrap{ max-width:960px; margin:0 auto; padding:28px 20px 60px; }
   .masthead{ position:relative; display:flex; justify-content:space-between; align-items:flex-end; border-bottom:4px solid var(--ink); padding:22px 26px 14px; margin-bottom:6px; gap:16px; flex-wrap:wrap; }
   .masthead h1.display{ font-size:clamp(2.4rem,7vw,4.2rem); margin:0; text-transform:uppercase; text-wrap:balance; line-height:0.9; }
   .masthead .kicker{ font-family:var(--font-mono); text-transform:uppercase; letter-spacing:0.1em; font-size:0.72rem; color:var(--gold); margin-bottom:8px; }
-  .masthead .issue{ text-align:right; font-size:0.85rem; color:var(--ink-soft); font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.08em; }
+  .masthead .issue{ text-align:right; font-size:0.85rem; color:var(--ink-soft); font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.08em; }
   .frame{ position:absolute; width:16px; height:16px; border:2px solid var(--gold); opacity:0.6; }
   .frame.tl{ top:6px; left:6px; border-right:none; border-bottom:none; }
   .frame.tr{ top:6px; right:6px; border-left:none; border-bottom:none; }
   .rule-row{ display:flex; justify-content:space-between; font-size:0.78rem; color:var(--ink-soft); padding:8px 0 20px; border-bottom:1px dashed var(--rule); margin-bottom:22px; }
   .page{ background:var(--paper-raised); border:1px solid var(--rule); padding:24px 26px; max-width:680px; }
-  .page h1{ font-family:'Bahnschrift','Arial Narrow',sans-serif; font-variation-settings:'wght' 700, 'wdth' 85; font-size:clamp(1.5rem,4vw,2.1rem); line-height:1.15; margin:0 0 14px; }
+  .page h1{ font-family:var(--font-display); font-size:clamp(1.5rem,4vw,2.1rem); line-height:1.15; margin:0 0 14px; }
   .page p{ line-height:1.6; margin:0 0 14px; color:var(--ink); }
   .page .lede{ color:var(--ink-soft); font-style:italic; }
   .preco-box{ display:flex; align-items:center; gap:14px; margin:18px 0; flex-wrap:wrap; }
-  .preco-box .preco{ font-family:'Bahnschrift',sans-serif; font-weight:700; font-size:1.4rem; }
-  .cta{ display:inline-flex; justify-content:space-between; align-items:center; gap:10px; background:var(--gold); color:var(--paper); font-family:'Bahnschrift',sans-serif; text-transform:uppercase; letter-spacing:0.05em; font-size:0.85rem; padding:11px 18px; text-decoration:none; transition:transform 180ms ease, box-shadow 180ms ease; }
+  .preco-box .preco{ font-family:var(--font-display); font-weight:700; font-size:1.4rem; }
+  .cta{ display:inline-flex; justify-content:space-between; align-items:center; gap:10px; background:var(--gold); color:var(--paper); font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.05em; font-size:0.85rem; padding:11px 18px; text-decoration:none; transition:transform 180ms ease, box-shadow 180ms ease; }
   .cta:hover, .cta:focus-visible{ box-shadow:0 0 16px rgba(34,230,200,0.5); transform:translateY(-2px); }
   footer{ margin-top:44px; padding-top:18px; border-top:1px dashed var(--rule); display:flex; flex-direction:column; gap:14px; font-size:0.78rem; color:var(--ink-soft); }
   footer .site-nav{ display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
   footer .site-nav a{ text-decoration:none; border-bottom:1px solid var(--rule); }
-  footer .site-nav a.cta-pill{ display:inline-flex; align-items:center; border:1.5px solid var(--tag-red); color:var(--tag-red); padding:5px 14px; border-radius:999px; text-transform:uppercase; letter-spacing:0.05em; font-size:0.72rem; font-family:'Bahnschrift',sans-serif; }
+  footer .site-nav a.cta-pill{ display:inline-flex; align-items:center; border:1.5px solid var(--tag-red); color:var(--tag-red); padding:5px 14px; border-radius:999px; text-transform:uppercase; letter-spacing:0.05em; font-size:0.72rem; font-family:var(--font-display); }
   .disclosure{ max-width:640px; }
 </style>
 </head>
@@ -195,7 +293,7 @@ function montarPostBlogHtml({ titulo, descricao, urlPost, contexto, item }) {
 
 function gerarPostBlog(item) {
   const categoria = CAT_LABEL[item.categoria] ? item.categoria : CAT_PADRAO;
-  const nome = item.nota && item.nota.trim() ? item.nota.trim() : labelFallback(item);
+  const nome = nomeOferta(item);
   const titulo = `${nome} — o que considerar antes de comprar`;
   const descricao = `${nome}: critérios reais de compra pra essa categoria, com a oferta atual.`;
   const slugBase = slugify(nome) || slugify(item.plataforma) || 'oferta';
@@ -258,6 +356,7 @@ async function lerItensPendentesFirestore() {
 }
 
 async function main() {
+  gerarSitemap();
   const pendentesArquivo = lerItensPendentesArquivo();
   const { itens: pendentesFirestore, db } = await lerItensPendentesFirestore();
   const pendentes = [...pendentesArquivo, ...pendentesFirestore];
@@ -268,8 +367,9 @@ async function main() {
   // 1) Remove cards expirados
   let removidos = [];
   $grid.find('.card[data-expira]').each((_, el) => {
-    const exp = $(el).attr('data-expira');
-    if (exp && new Date(exp).getTime() < Date.now()) {
+    const base = $(el).attr('data-criado') || $(el).attr('data-expira');
+    const limite = new Date(base).getTime() + ARQUIVO_DIAS * 24 * 3600 * 1000;
+    if (base && limite < Date.now()) {
       const titulo = $(el).find('h3').first().text();
       removidos.push(titulo);
       $(el).remove();
@@ -279,6 +379,7 @@ async function main() {
   // 2) Publica itens novos da fila (arquivos em fila/ + docs em fila_pendente no Firestore)
   let publicados = [];
   const novosPostsBlogHtml = [];
+  const itensParaTelegram = [];
   if (pendentes.length) {
     fs.mkdirSync(PROCESSADOS_DIR, { recursive: true });
     const novosCardsHtml = [];
@@ -295,9 +396,10 @@ async function main() {
       const item = { ...dados, criado_em: criado };
 
       novosCardsHtml.push(montarCardHtml(item, expira));
+      itensParaTelegram.push(item);
       novosPostsBlogHtml.push(gerarPostBlog(item));
 
-      const nomeFinal = item.nota && item.nota.trim() ? item.nota.trim() : labelFallback(item);
+      const nomeFinal = nomeOferta(item);
       publicados.push(`"${nomeFinal}"${item.preco ? ` (${item.preco})` : ''}`);
 
       if (item.nota && item.preco) {
@@ -337,6 +439,7 @@ async function main() {
   }
 
   fs.writeFileSync(INDEX_PATH, $.html());
+  for (const it of itensParaTelegram) await enviarTelegram(it);
 
   if (novosPostsBlogHtml.length && fs.existsSync(BLOG_INDEX_PATH)) {
     const $blog = cheerio.load(fs.readFileSync(BLOG_INDEX_PATH, 'utf8'), { decodeEntities: false });
@@ -347,7 +450,7 @@ async function main() {
 
   const partes = [];
   if (publicados.length) partes.push(`publicados ${publicados.length} item(ns): ${publicados.join(', ')}`);
-  if (removidos.length) partes.push(`removidos ${removidos.length} card(s) expirado(s): ${removidos.join(', ')}`);
+  if (removidos.length) partes.push(`removidos ${removidos.length} card(s) com mais de ${ARQUIVO_DIAS} dias: ${removidos.join(', ')}`);
   if (novosPostsBlogHtml.length) partes.push(`gerados ${novosPostsBlogHtml.length} post(s) no blog`);
   logHistorico(partes.join('. ') + '.');
 }

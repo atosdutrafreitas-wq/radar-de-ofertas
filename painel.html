@@ -412,7 +412,12 @@
                 style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
             </label>
             <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
-              <span>Link da foto</span>
+              <span>Preço original (opcional — só preencha se souber; mostra o desconto)</span>
+              <input type="text" id="oferta-preco-original" placeholder="R$ 59,90"
+                style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+              <span>Link da foto (a URL da imagem, não o título — clique com o botão direito na foto do produto e escolha "Copiar endereço da imagem")</span>
               <input type="url" id="oferta-foto" placeholder="https://..."
                 style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
             </label>
@@ -420,6 +425,10 @@
               <span>Nome do produto</span>
               <input type="text" id="oferta-nome" placeholder="Ex: Fone Bluetooth com Cancelamento de Ruído"
                 style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+              <input type="checkbox" id="oferta-alta">
+              <span>Marcar como "Em Alta"</span>
             </label>
           </div>
         </details>
@@ -464,6 +473,8 @@
     document.getElementById('oferta-enviar').addEventListener('click', async () => {
       const link = inputLink.value.trim();
       const preco = document.getElementById('oferta-preco').value.trim();
+      const precoOriginal = document.getElementById('oferta-preco-original').value.trim();
+      const alta = document.getElementById('oferta-alta').checked;
       const foto = document.getElementById('oferta-foto').value.trim();
       const nome = document.getElementById('oferta-nome').value.trim();
       const categoria = document.getElementById('oferta-categoria').value;
@@ -474,6 +485,13 @@
         status.style.color = 'var(--tag-red)';
         return;
       }
+      // Erro comum: colar o titulo/alt da foto em vez do link da imagem — se nao comeca
+      // com http(s), nem tenta salvar, senao o card publica com foto quebrada.
+      if (foto && !/^https?:\/\//i.test(foto)) {
+        status.textContent = 'O campo "Link da foto" precisa ser uma URL (começando com http) — parece que foi colado o título/descrição da imagem em vez do link dela.';
+        status.style.color = 'var(--tag-red)';
+        return;
+      }
       const chaveFinal = plataformaEscolhida || detectarPlataforma(link) || 'outra';
       const nomePlataforma = PLATAFORMAS.find(p => p.chave === chaveFinal)?.nome || 'Outra loja';
 
@@ -481,16 +499,20 @@
         await addDoc(collection(db, 'fila_pendente'), {
           link,
           preco: preco || null,
+          preco_original: precoOriginal || null,
           foto_nome: foto || null,
           nota: nome || null,
           categoria,
           plataforma: nomePlataforma,
+          alta,
           criado_em: serverTimestamp()
         });
         status.textContent = 'Enviado! Publica sozinho em alguns minutos.';
         status.style.color = 'var(--ok, green)';
         inputLink.value = '';
         document.getElementById('oferta-preco').value = '';
+        document.getElementById('oferta-preco-original').value = '';
+        document.getElementById('oferta-alta').checked = false;
         document.getElementById('oferta-foto').value = '';
         document.getElementById('oferta-nome').value = '';
         escolhaManual = false;
