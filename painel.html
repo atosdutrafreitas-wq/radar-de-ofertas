@@ -489,7 +489,9 @@
       const chave = detectarPlataforma(inputLink.value.trim());
       if (!chave) return;
       marcarChip(chave);
-      dicaAuto.textContent = 'detectado automaticamente pelo link — clique em outro botão pra corrigir';
+      dicaAuto.textContent = chave === 'amazon'
+        ? 'Amazon detectada — nome e foto são preenchidos sozinhos, só confira a categoria e manda. Preço fica por sua conta (o layout muda demais pra confiar num robô lendo preço errado).'
+        : 'detectado automaticamente pelo link — clique em outro botão pra corrigir';
     });
 
     document.getElementById('oferta-enviar').addEventListener('click', async () => {
