@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-08: removidos manualmente os 5 itens de teste dos mais vendidos da Amazon (sem foto/nome, bloqueio do GitHub Actions pela Amazon) e desativado o fallback automático diário até achar um jeito melhor.
+
 - 2026-12-08: publicados 5 item(ns): "Amazon — dp/B0G4SL3W21", "Amazon — dp/B0DVK166SV", "Amazon — dp/B09ZXN77L2", "Amazon — dp/B0GV5VHTL6", "Amazon — dp/B09B2TSNNN". gerados 5 post(s) no blog.
 
 - 2026-12-08: comandos do painel: editado "Echo Dot (5ª geração)".
