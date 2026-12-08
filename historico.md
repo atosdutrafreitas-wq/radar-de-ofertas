@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-08: publicados 1 item(ns): "Echo Dot (5ª geração)" (359,00). gerados 1 post(s) no blog.
+
 - 2026-12-07: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards).
 
 - 2026-12-04: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards).

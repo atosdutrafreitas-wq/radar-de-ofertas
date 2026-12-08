@@ -74,3 +74,8 @@ Por apenas 106,53 — link na bio pra conferir 👆
 🚨 Achei isso: Mochila Couro PU Grande Executiva Para Notebook Trabalho Faculdade Reforçada Cabo De Aço USB
 Por apenas 49,90 — link na bio pra conferir 👆
 #achados #ofertas #promocao #achadinhos
+
+## 2026-12-08 — Echo Dot (5ª geração)
+🚨 Achei isso: Echo Dot (5ª geração)
+Por apenas 359,00 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
