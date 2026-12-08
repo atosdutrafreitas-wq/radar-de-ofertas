@@ -531,7 +531,8 @@ async function main() {
 
   // 3) Aplica apagar/editar sobre ofertas ja publicadas (painel -> comandos_oferta)
   const { aplicados: comandosAplicados, naoEncontrados: comandosSemCard } = processarComandos($, $grid, comandos);
-  for (const { cmd } of [...comandosAplicados, ...comandosSemCard]) {
+  const todosComandosProcessados = [...comandosAplicados.map(a => a.cmd), ...comandosSemCard];
+  for (const cmd of todosComandosProcessados) {
     await db.collection('comandos_oferta').doc(cmd.docId).delete();
   }
   if (comandosSemCard.length) {
