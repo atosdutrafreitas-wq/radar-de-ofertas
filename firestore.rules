@@ -100,5 +100,19 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow update: if false;
     }
+
+    // Comandos sobre oferta ja publicada (apagar ou editar um card que ja esta no
+    // index.html). So o admin escreve pelo navegador; a mesma GitHub Action que processa
+    // fila_pendente le isto via Admin SDK, aplica no index.html e apaga o comando.
+    match /comandos_oferta/{id} {
+      allow create: if isAdmin()
+                    && request.resource.data.keys().hasAll(['acao','link','criado_em'])
+                    && request.resource.data.acao in ['apagar','editar']
+                    && request.resource.data.link is string
+                    && request.resource.data.link.size() > 0
+                    && request.resource.data.criado_em == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
   }
 }

@@ -123,6 +123,19 @@
   details.mais-detalhes summary:hover{ color:var(--gold); }
   details.mais-detalhes[open] summary{ color:var(--gold); margin-bottom:10px; }
 
+  .oferta-row{
+    display:flex; align-items:center; gap:12px; background:var(--paper); border:1px solid var(--rule);
+    padding:10px 12px; margin-bottom:8px;
+  }
+  .oferta-row.status-arquivada{ opacity:0.55; }
+  .oferta-row .oferta-foto{ width:52px; height:52px; object-fit:cover; border:1px solid var(--rule); flex:0 0 auto; background:var(--paper-raised); }
+  .oferta-row .oferta-sem-foto{ width:52px; height:52px; border:1px dashed var(--rule); flex:0 0 auto; }
+  .oferta-row .oferta-info{ flex:1 1 auto; min-width:0; }
+  .oferta-row .oferta-info h3{ margin:0; font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .oferta-row .oferta-info p{ margin:2px 0 0; font-size:0.78rem; color:var(--ink-soft); }
+  .oferta-row .oferta-acoes{ display:flex; gap:6px; flex:0 0 auto; }
+  .oferta-row .oferta-acoes button{ font-size:0.72rem; padding:6px 10px; }
+
   .card-pendente{
     background:var(--paper); border:1px solid var(--rule); padding:14px; margin-bottom:10px;
     display:flex; flex-direction:column; gap:6px; border-left:3px solid var(--rule);
@@ -209,6 +222,15 @@
           <a class="atalho-fila" href="https://console.firebase.google.com/project/radar-de-ofertas-2026/firestore/data" target="_blank" rel="noopener">Dados brutos (Firestore) &rarr;</a>
           <a class="atalho-fila" href="https://console.firebase.google.com/project/radar-de-ofertas-2026/analytics" target="_blank" rel="noopener">Analisar dados (Analytics) &rarr;</a>
         </div>
+      </section>
+
+      <section class="painel-card full">
+        <div class="card-header">
+          <h2>Ofertas publicadas</h2>
+          <button type="button" class="ver-firestore" id="botao-recarregar-ofertas" style="background:none; border:none; cursor:pointer; font-family:inherit;">Recarregar &rarr;</button>
+        </div>
+        <p class="subtitulo" style="margin:-6px 0 12px;">Lido direto do site no ar. Apagar ou editar manda um comando que o robô aplica em até 15 min.</p>
+        <div id="lista-ofertas-publicadas" class="lista-scroll" style="max-height:480px;"><div class="vazio">Carregando...</div></div>
       </section>
 
       <section class="painel-card">
@@ -529,6 +551,151 @@
 
   document.getElementById('botao-nova-oferta').addEventListener('click', abrirFormNovaOferta);
 
+  const listaOfertasPublicadas = document.getElementById('lista-ofertas-publicadas');
+
+  // Le o index.html publicado de verdade (GitHub Pages pode levar um pouco pra atualizar
+  // depois de um push, mas o raw do GitHub reflete o commit assim que ele acontece).
+  async function carregarOfertasPublicadas() {
+    listaOfertasPublicadas.innerHTML = '<div class="vazio">Carregando...</div>';
+    try {
+      const resp = await fetch('https://raw.githubusercontent.com/atosdutrafreitas-wq/radar-de-ofertas/main/index.html?t=' + Date.now());
+      const html = await resp.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const cards = Array.from(doc.querySelectorAll('#grid .card[data-link]'));
+
+      if (!cards.length) {
+        listaOfertasPublicadas.innerHTML = '<div class="vazio">Nenhuma oferta publicada no momento.</div>';
+        return;
+      }
+
+      listaOfertasPublicadas.innerHTML = '';
+      const agora = Date.now();
+      cards
+        .map(el => ({
+          link: el.getAttribute('data-link'),
+          categoria: el.getAttribute('data-cat'),
+          criado: el.getAttribute('data-criado'),
+          expira: el.getAttribute('data-expira'),
+          nota: (el.querySelector('h3') || {}).textContent || '(sem nome)',
+          preco: ((el.querySelector('.price') || {}).textContent || '').trim(),
+          precoOriginal: ((el.querySelector('.was') || {}).textContent || '').trim(),
+          plataforma: ((el.querySelector('.source') || {}).textContent || '').trim(),
+          foto: (el.querySelector('img.photo') || {}).getAttribute ? el.querySelector('img.photo').getAttribute('src') : null
+        }))
+        .sort((a, b) => new Date(b.criado).getTime() - new Date(a.criado).getTime())
+        .forEach(oferta => {
+          const arquivada = new Date(oferta.expira).getTime() < agora;
+          const linha = document.createElement('div');
+          linha.className = 'oferta-row' + (arquivada ? ' status-arquivada' : '');
+          const fotoValida = oferta.foto && /^https?:\/\//i.test(oferta.foto);
+          linha.innerHTML = `
+            ${fotoValida ? `<img class="oferta-foto" src="${oferta.foto}" alt="">` : '<div class="oferta-sem-foto"></div>'}
+            <div class="oferta-info">
+              <h3>${oferta.nota.replace(/</g, '&lt;')}</h3>
+              <p>${oferta.plataforma || '—'} · ${oferta.categoria || '—'} · ${oferta.preco || 'sem preço'}${oferta.precoOriginal ? ' (de ' + oferta.precoOriginal + ')' : ''}${arquivada ? ' · arquivada (+48h)' : ''}</p>
+            </div>
+            <div class="oferta-acoes">
+              <button type="button" class="atalho-fila" data-editar>Editar</button>
+              <button type="button" class="atalho-fila" data-apagar style="border-color:var(--tag-red); color:var(--tag-red);">Apagar</button>
+            </div>
+          `;
+          linha.querySelector('[data-editar]').addEventListener('click', () => abrirFormEditarOferta(oferta));
+          linha.querySelector('[data-apagar]').addEventListener('click', () => confirmarApagarOferta(oferta));
+          listaOfertasPublicadas.appendChild(linha);
+        });
+    } catch (e) {
+      listaOfertasPublicadas.innerHTML = `<div class="vazio">Erro ao carregar: ${e.message}</div>`;
+    }
+  }
+
+  document.getElementById('botao-recarregar-ofertas').addEventListener('click', carregarOfertasPublicadas);
+
+  async function confirmarApagarOferta(oferta) {
+    if (!window.confirm(`Apagar "${oferta.nota}" do site? Isso aplica em até 15 min (ou quando o robô rodar de novo).`)) return;
+    try {
+      await addDoc(collection(db, 'comandos_oferta'), {
+        acao: 'apagar',
+        link: oferta.link,
+        criado_em: serverTimestamp()
+      });
+      window.alert('Marcado pra apagar. Recarregue em alguns minutos pra confirmar.');
+    } catch (e) {
+      window.alert('Erro ao enviar comando: ' + e.message);
+    }
+  }
+
+  function abrirFormEditarOferta(oferta) {
+    modalConteudo.innerHTML = `
+      <div class="eyebrow">Editar oferta já publicada</div>
+      <h3>${oferta.nota.replace(/</g, '&lt;')}</h3>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Nome do produto</span>
+          <input type="text" id="editar-nome" value="${oferta.nota.replace(/"/g, '&quot;')}"
+            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Preço</span>
+          <input type="text" id="editar-preco" value="${oferta.preco || ''}"
+            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Preço original (deixe vazio pra tirar o desconto)</span>
+          <input type="text" id="editar-preco-original" value="${oferta.precoOriginal || ''}"
+            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Link da foto (URL da imagem)</span>
+          <input type="url" id="editar-foto" value="${oferta.foto || ''}"
+            style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Categoria</span>
+          <select id="editar-categoria" style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            <option value="tech">Tech</option>
+            <option value="casa">Casa</option>
+            <option value="beleza">Beleza</option>
+            <option value="bebe">Bebê</option>
+          </select>
+        </label>
+        <button type="button" class="btn-principal" id="editar-enviar">Salvar alterações</button>
+        <div id="editar-status" style="font-size:0.82rem;"></div>
+      </div>
+    `;
+    document.getElementById('editar-categoria').value = oferta.categoria || 'casa';
+    modalOverlay.classList.remove('oculto');
+
+    document.getElementById('editar-enviar').addEventListener('click', async () => {
+      const status = document.getElementById('editar-status');
+      const foto = document.getElementById('editar-foto').value.trim();
+      if (foto && !/^https?:\/\//i.test(foto)) {
+        status.textContent = 'O link da foto precisa ser uma URL (começando com http).';
+        status.style.color = 'var(--tag-red)';
+        return;
+      }
+      try {
+        await addDoc(collection(db, 'comandos_oferta'), {
+          acao: 'editar',
+          link: oferta.link,
+          campos: {
+            nota: document.getElementById('editar-nome').value.trim() || null,
+            preco: document.getElementById('editar-preco').value.trim() || null,
+            preco_original: document.getElementById('editar-preco-original').value.trim() || null,
+            foto_nome: foto || null,
+            categoria: document.getElementById('editar-categoria').value
+          },
+          criado_em: serverTimestamp()
+        });
+        status.textContent = 'Enviado! Aplica em até 15 min.';
+        status.style.color = 'var(--ok, green)';
+        setTimeout(() => modalOverlay.classList.add('oculto'), 1200);
+      } catch (e) {
+        status.textContent = 'Erro ao enviar: ' + e.message;
+        status.style.color = 'var(--tag-red)';
+      }
+    });
+  }
+
   // Delegacao: qualquer elemento com data-ver-parceiro dentro do painel abre o detalhe,
   // exceto se o clique realmente veio de um botao de acao (aprovar/rejeitar).
   document.getElementById('bloco-painel').addEventListener('click', (ev) => {
@@ -573,6 +740,7 @@
       carregarBuscas();
       carregarUpgrades();
       carregarCapturas();
+      carregarOfertasPublicadas();
     } else {
       blocoLogin.classList.remove('oculto');
       blocoPainel.classList.add('oculto');

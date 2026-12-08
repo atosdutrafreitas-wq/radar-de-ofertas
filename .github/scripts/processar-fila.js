@@ -355,11 +355,65 @@ async function lerItensPendentesFirestore() {
   return { itens, db };
 }
 
+async function lerComandosFirestore(db) {
+  if (!db) return [];
+  const snap = await db.collection('comandos_oferta').get();
+  return snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+}
+
+// Le de volta os dados de um card ja publicado, a partir do proprio HTML — nao existe
+// outro lugar guardando isso (o card e a unica "fonte da verdade" depois de publicado).
+function lerCardAtual($el) {
+  return {
+    link: $el.attr('data-link'),
+    categoria: $el.attr('data-cat'),
+    alta: $el.attr('data-alta') === '1',
+    criado_em: $el.attr('data-criado'),
+    nota: $el.find('h3').first().text(),
+    preco: ($el.find('.price').first().text() || '').trim() || null,
+    preco_original: ($el.find('.was').first().text() || '').trim() || null,
+    foto_nome: $el.find('img.photo').attr('src') || null,
+    plataforma: ($el.find('.source').first().text() || '').trim() || null
+  };
+}
+
+// Aplica apagar/editar sobre cards ja publicados (vindos do painel via comandos_oferta).
+// Comparacao por data-link em vez de seletor CSS pra nao depender de escapar `&`/`?`/`%`
+// que aparecem o tempo todo em link de afiliado.
+function processarComandos($, $grid, comandos) {
+  const aplicados = [];
+  const naoEncontrados = [];
+  for (const cmd of comandos) {
+    const cardEl = $grid.find('.card[data-link]').toArray().find(el => $(el).attr('data-link') === cmd.link);
+    if (!cardEl) {
+      naoEncontrados.push(cmd);
+      continue;
+    }
+    const $el = $(cardEl);
+    const titulo = $el.find('h3').first().text() || cmd.link;
+    if (cmd.acao === 'apagar') {
+      $el.remove();
+      aplicados.push({ cmd, msg: `apagado "${titulo}"` });
+    } else if (cmd.acao === 'editar') {
+      const atual = lerCardAtual($el);
+      const campos = cmd.campos || {};
+      const atualizado = { ...atual, ...campos };
+      const expiraISO = $el.attr('data-expira');
+      $el.replaceWith(montarCardHtml(atualizado, expiraISO));
+      aplicados.push({ cmd, msg: `editado "${titulo}"` });
+    } else {
+      naoEncontrados.push(cmd);
+    }
+  }
+  return { aplicados, naoEncontrados };
+}
+
 async function main() {
   gerarSitemap();
   const pendentesArquivo = lerItensPendentesArquivo();
   const { itens: pendentesFirestore, db } = await lerItensPendentesFirestore();
   const pendentes = [...pendentesArquivo, ...pendentesFirestore];
+  const comandos = await lerComandosFirestore(db);
 
   const $ = cheerio.load(fs.readFileSync(INDEX_PATH, 'utf8'), { decodeEntities: false });
   const $grid = $('#grid');
@@ -431,10 +485,19 @@ async function main() {
     }
   }
 
-  if (!publicados.length && !removidos.length) {
+  // 3) Aplica apagar/editar sobre ofertas ja publicadas (painel -> comandos_oferta)
+  const { aplicados: comandosAplicados, naoEncontrados: comandosSemCard } = processarComandos($, $grid, comandos);
+  for (const { cmd } of [...comandosAplicados, ...comandosSemCard]) {
+    await db.collection('comandos_oferta').doc(cmd.docId).delete();
+  }
+  if (comandosSemCard.length) {
+    comandosSemCard.forEach(cmd => console.log(`Aviso: comando "${cmd.acao}" pra link nao encontrado no grid (${cmd.link}) — card ja deve ter expirado/sido removido.`));
+  }
+
+  if (!publicados.length && !removidos.length && !comandosAplicados.length) {
     // Roda a cada 15min agora (antes era 1x/dia) — nao registra "fila vazia" a cada tick,
     // senao historico.md vira spam. So loga quando ha novidade de verdade.
-    console.log('Nada a fazer: fila vazia e nenhum card expirado.');
+    console.log('Nada a fazer: fila vazia, nenhum card expirado e nenhum comando pendente.');
     return;
   }
 
@@ -452,6 +515,7 @@ async function main() {
   if (publicados.length) partes.push(`publicados ${publicados.length} item(ns): ${publicados.join(', ')}`);
   if (removidos.length) partes.push(`removidos ${removidos.length} card(s) com mais de ${ARQUIVO_DIAS} dias: ${removidos.join(', ')}`);
   if (novosPostsBlogHtml.length) partes.push(`gerados ${novosPostsBlogHtml.length} post(s) no blog`);
+  if (comandosAplicados.length) partes.push(`comandos do painel: ${comandosAplicados.map(a => a.msg).join(', ')}`);
   logHistorico(partes.join('. ') + '.');
 }
 
