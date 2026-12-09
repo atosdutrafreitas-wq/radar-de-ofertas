@@ -20,7 +20,9 @@ const CAT_PADRAO = 'casa';
 // especificos, "casa" e o balde de tudo que nao bateu em nada (roupa, calcado, etc. tambem
 // caem aqui, ja que o site nao tem categoria de moda ainda).
 const PALAVRAS_CATEGORIA = {
-  bebe: ['bebe', 'bebê', 'infantil', 'crianca', 'criança', 'baby', 'mamadeira', 'fralda', 'menino', 'menina'],
+  bebe: ['bebe', 'bebê', 'infantil', 'crianca', 'criança', 'recem-nascido', 'recém-nascido', 'mamadeira', 'fralda'],
+  // "baby" sozinho fora: "Baby Doll" e lingerie adulta, nao produto infantil. "menino"/"menina"
+  // tambem fora: aparecem em roupa adulta tipo "camisa unissex menino/menina" sem ser infantil.
   beleza: ['maquiagem', 'batom', 'base facial', 'pincel', 'shampoo', 'condicionador', 'creme', 'perfume',
     'cosmetico', 'cosmético', 'skincare', 'unha', 'cabelo', 'barba', 'depilacao', 'depilação', 'cilios', 'cílios',
     'creatina', 'whey', 'suplemento', 'maquilagem'],
