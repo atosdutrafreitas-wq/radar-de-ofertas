@@ -665,11 +665,21 @@
             <option value="bebe">Bebê</option>
           </select>
         </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">
+          <span>Loja</span>
+          <select id="editar-plataforma" style="padding:8px; border:1px solid var(--rule); border-radius:2px; font-size:0.9rem;">
+            <option value="Mercado Livre">Mercado Livre</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Amazon">Amazon</option>
+            <option value="Outra loja">Outra loja</option>
+          </select>
+        </label>
         <button type="button" class="btn-principal" id="editar-enviar">Salvar alterações</button>
         <div id="editar-status" style="font-size:0.82rem;"></div>
       </div>
     `;
     document.getElementById('editar-categoria').value = oferta.categoria || 'casa';
+    document.getElementById('editar-plataforma').value = oferta.plataforma || 'Outra loja';
     modalOverlay.classList.remove('oculto');
 
     document.getElementById('editar-enviar').addEventListener('click', async () => {
@@ -695,6 +705,7 @@
             nota: document.getElementById('editar-nome').value.trim() || null,
             preco: document.getElementById('editar-preco').value.trim() || null,
             preco_original: document.getElementById('editar-preco-original').value.trim() || null,
+            plataforma: document.getElementById('editar-plataforma').value,
             foto_nome: foto || null,
             categoria: document.getElementById('editar-categoria').value
           },
