@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-09: publicados 6 item(ns): "Pincel Maquiagem Kit 13 Peças Profissional Estojo Esponjas Roxo" (31,34), "Tênis Asics Revelation Couro Corrida Caminhada Treino Barato" (99,90), "Case Externo Hd Ssd 2.5 Usb-c 3.1 Alta Velocidade Led Rgb Compatível Pc Notebook Smart Tv Ps4 Ps5 Xbox Xcold's" (28,13), "Tênis Casual Kappa Zenit Masculino Unissex Conforto" (89,99), "Kit 10 Spots Led 7w Embutidos 3000k/6500k Branco Frio/quente" (47,99), "Kit 4 Baby Doll Conjunto Pijama Feminino Estampados" (48,01). gerados 6 post(s) no blog.
+
 - 2026-12-08: publicados 1 item(ns): "Kit 3 Camisa Gola Polo Piquet Masculina Casual Algodão" (109,90). gerados 1 post(s) no blog.
 
 - 2026-12-08: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (8 cards ativos, todos expiram em 2026-12-10). Gerados roteiros sociais (`blog/roteiros/`) para 10 artigos publicados do blog que ainda não tinham script: bola-de-volei-mikasa, cortina-de-led-fio-de-fada, creatina-monohidratada-dark-lab, ddpai-n1-camera-veicular, echo-dot-5-geracao, kit-5-potes-de-vidro-gato-panda, kit-organizador-de-mesa-4-em-1, mochila-viagem-executiva, pisca-pisca-natal-100-leds, stanley-copo-quencher. `mouses-programador.html` seguiu marcado "Rascunho — não publicado" e foi ignorado.
