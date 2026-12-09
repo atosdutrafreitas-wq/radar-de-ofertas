@@ -1,9 +1,9 @@
-name: Checar validade dos links publicados
+name: Checar validade e preco das ofertas publicadas
 
 on:
   schedule:
-    # 1x/dia — checagem de link visita cada site externo, nao faz sentido rodar a cada 15min
-    - cron: '0 13 * * *'
+    # fim do dia (20h Brasilia) — 1x/dia, visita cada site externo, nao faz sentido mais vezes
+    - cron: '0 23 * * *'
   workflow_dispatch: {}
 
 permissions:
