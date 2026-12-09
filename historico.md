@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-09: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (16 cards ativos, expiram entre 2026-12-10 e 2026-12-11).
+
 - 2026-12-09: publicados 1 item(ns): "Tenda Gazebo 3x3 Dobrável Sanfonada Reforçada Royal Tech" (415,99). gerados 1 post(s) no blog.
 
 - 2026-12-09: comandos do painel: editado "Ddpai N1 Dual Câmera Veicular 1296p+1080p Uber Nightvis App".
