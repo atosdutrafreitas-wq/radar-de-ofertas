@@ -164,3 +164,8 @@ Por apenas 47,99 — link na bio pra conferir 👆
 🚨 Achei isso: Kit 4 Baby Doll Conjunto Pijama Feminino Estampados
 Por apenas 48,01 — link na bio pra conferir 👆
 #achados #ofertas #promocao #achadinhos
+
+## 2026-12-09 — Tenda Gazebo 3x3 Dobrável Sanfonada Reforçada Royal Tech
+🚨 Achei isso: Tenda Gazebo 3x3 Dobrável Sanfonada Reforçada Royal Tech
+Por apenas 415,99 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
