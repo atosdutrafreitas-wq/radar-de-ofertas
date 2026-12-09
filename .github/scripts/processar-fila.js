@@ -15,6 +15,42 @@ const SITE_URL = 'https://atosdutrafreitas-wq.github.io/radar-de-ofertas';
 const CAT_LABEL = { tech: 'Tech', casa: 'Casa', beleza: 'Beleza', bebe: 'Bebê' };
 const CAT_PADRAO = 'casa';
 
+// Classifica pelo titulo do produto — o dono nao escolhe mais a categoria no formulario,
+// o robo decide sozinho por palavra-chave. Ordem importa: bebe/beleza/tech sao mais
+// especificos, "casa" e o balde de tudo que nao bateu em nada (roupa, calcado, etc. tambem
+// caem aqui, ja que o site nao tem categoria de moda ainda).
+const PALAVRAS_CATEGORIA = {
+  bebe: ['bebe', 'bebê', 'infantil', 'crianca', 'criança', 'baby', 'mamadeira', 'fralda', 'menino', 'menina'],
+  beleza: ['maquiagem', 'batom', 'base facial', 'pincel', 'shampoo', 'condicionador', 'creme', 'perfume',
+    'cosmetico', 'cosmético', 'skincare', 'unha', 'cabelo', 'barba', 'depilacao', 'depilação', 'cilios', 'cílios',
+    'creatina', 'whey', 'suplemento', 'maquilagem'],
+  tech: ['eletronico', 'eletrônico', 'celular', 'smartphone', 'computador', 'camera', 'câmera',
+    'fone de ouvido', 'headset', 'carregador', 'cabo usb', 'ssd', ' hd ', 'bluetooth', 'smartwatch',
+    ' tv ', 'controle remoto', 'mouse', 'teclado', 'impressora', 'roteador', 'wi-fi', 'wifi',
+    'caixa de som', 'power bank', 'drone', 'rastreador veicular']
+    // "notebook" de proposito fora: titulo de mochila costuma dizer "para notebook" e nao e o
+    // produto. "led" sozinho tambem fora: pisca-pisca/decoracao usa a palavra o tempo todo e
+    // nao e eletronico de verdade — "spot"/"fita" + "led" juntos (ver PARES_CATEGORIA) e que
+    // decidem instalacao eletrica como tech.
+};
+
+// Pares de palavra que só juntas (nao precisam ser vizinhas) indicam a categoria — cobre caso
+// que uma palavra sozinha ("led") erra mas combinada com outra ("spot"/"fita") acerta.
+const PARES_CATEGORIA = {
+  tech: [['spot', 'led'], ['fita', 'led']]
+};
+
+function classificarCategoria(nome) {
+  const texto = ` ${String(nome || '').toLowerCase()} `;
+  for (const [categoria, palavras] of Object.entries(PALAVRAS_CATEGORIA)) {
+    if (palavras.some(p => texto.includes(p))) return categoria;
+  }
+  for (const [categoria, pares] of Object.entries(PARES_CATEGORIA)) {
+    if (pares.some(([a, b]) => texto.includes(a) && texto.includes(b))) return categoria;
+  }
+  return CAT_PADRAO;
+}
+
 // Contexto generico e honesto por categoria — pontos reais de "o que considerar antes de
 // comprar", sem alegar teste pessoal ou review que nao aconteceu. Usado pra gerar o post do
 // blog de cada produto novo automaticamente.
@@ -150,7 +186,7 @@ function slugify(texto) {
 // Mesma deteccao usada no formulario do painel (duplicada aqui de proposito: o painel
 // roda no navegador, isso roda no Actions — nao da pra compartilhar modulo sem build step).
 const PISTAS_PLATAFORMA = [
-  { chave: 'ml', pistas: ['mercadolivre', 'mercadolibre', 'ml.com'] },
+  { chave: 'ml', pistas: ['mercadolivre', 'mercadolibre', 'ml.com', 'meli.la'] },
   { chave: 'shopee', pistas: ['shopee'] },
   { chave: 'amazon', pistas: ['amazon', 'amzn'] }
 ];
@@ -492,6 +528,7 @@ async function main() {
       const criado = dados.criado_em || new Date().toISOString();
       const expira = new Date(new Date(criado).getTime() + 48 * 3600 * 1000).toISOString();
       const item = await enriquecerAmazon({ ...dados, criado_em: criado });
+      item.categoria = classificarCategoria(nomeOferta(item));
 
       novosCardsHtml.push(montarCardHtml(item, expira));
       itensParaTelegram.push(item);
