@@ -169,3 +169,8 @@ Por apenas 48,01 — link na bio pra conferir 👆
 🚨 Achei isso: Tenda Gazebo 3x3 Dobrável Sanfonada Reforçada Royal Tech
 Por apenas 415,99 — link na bio pra conferir 👆
 #achados #ofertas #promocao #achadinhos
+
+## 2026-12-09 — Stanley Garrafa Térmica Quick Flip Black 710ml
+🚨 Achei isso: Stanley Garrafa Térmica Quick Flip Black 710ml
+Por apenas 152,10 — link na bio pra conferir 👆
+#achados #ofertas #promocao #achadinhos
