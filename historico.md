@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-14: fila `fila/` vazia, nenhum item novo pendente. Nenhum card ativo no `index.html` (grid vazio) — nada a expirar nesta execução.
+
 - 2026-12-11: fila `fila/` vazia, nenhum item novo pendente. Removidos 7 cards expirados do `index.html` (grid fica com o aviso padrão de vazio até a próxima oferta): "Tenda Gazebo 3x3 Dobrável Sanfonada Reforçada Royal Tech" (`data-expira="2026-12-11T01:27:45.020Z"`); "Pincel Maquiagem Kit 13 Peças Profissional Estojo Esponjas Roxo" (`data-expira="2026-12-11T00:42:49.274Z"`); "Tênis Asics Revelation Couro Corrida Caminhada Treino Barato" (`data-expira="2026-12-11T00:39:28.073Z"`); "Case Externo Hd Ssd 2.5 Usb-c 3.1 Alta Velocidade Led Rgb Compatível Pc Notebook Smart Tv Ps4 Ps5 Xbox Xcold's" (`data-expira="2026-12-11T00:38:24.261Z"`); "Tênis Casual Kappa Zenit Masculino Unissex Conforto" (`data-expira="2026-12-11T00:40:57.049Z"`); "Kit 10 Spots Led 7w Embutidos 3000k/6500k Branco Frio/quente" (`data-expira="2026-12-11T00:43:51.578Z"`); "Kit 4 Baby Doll Conjunto Pijama Feminino Estampados" (`data-expira="2026-12-11T00:41:49.051Z"`). Gerado roteiro social `blog/roteiros/stanley-garrafa-termica-quick-flip-black-710ml-ahr0ch.md` (artigo publicado sem roteiro; preço omitido no roteiro porque a checagem de 2026-12-10 registrou alta de R$ 152,10 para R$ 269). `mouses-programador.html` segue "Rascunho" e foi ignorado.
 
 - 2026-12-10: checagem diária de ofertas: removido(s) 1 com preco maior que o anunciado (só checado na Amazon): Stanley Garrafa Térmica Quick Flip Black 710ml (era R$ 152.1, agora R$ 269).
