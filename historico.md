@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-18: fila `fila/` vazia, nenhum item novo pendente. Nenhum card ativo no `index.html` (grid vazio) — nada a expirar nesta execução.
+
 - 2026-12-17: fila `fila/` vazia, nenhum item novo pendente. Nenhum card ativo no `index.html` (grid vazio) — nada a expirar nesta execução.
 
 - 2026-12-16: fila `fila/` vazia, nenhum item novo pendente. Nenhum card ativo no `index.html` (grid vazio) — nada a expirar nesta execução.
