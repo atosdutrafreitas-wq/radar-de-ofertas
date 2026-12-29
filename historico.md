@@ -1,5 +1,7 @@
 # Histórico
 
+- 2026-12-29: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (os 4 cards atuais expiram em 2026-12-31).
+
 - 2026-12-29: publicados 4 item(ns): "Mercado Livre — 11HWYxR", "Roupeiro 8 portas" (2209), "Guarda Roupa Infantil 8 Pt 4 Gav Puff Baú Joy Bco/l.bege-ma" (2209), "Mercado Livre — 11HWYxR". gerados 4 post(s) no blog.
 
 - 2026-12-28: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards).
