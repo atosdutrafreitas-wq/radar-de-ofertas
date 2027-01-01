@@ -1,5 +1,7 @@
 # Histórico
 
+- 2027-01-01: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards).
+
 - 2026-12-31: fila `fila/` vazia, nenhum item novo pendente. Nenhum card no `index.html` com `data-expira` vencido nesta execução (grid sem cards, já esvaziado na execução anterior do mesmo dia).
 
 - 2026-12-31: fila `fila/` vazia, nenhum item novo pendente. Removidos 4 cards expirados do `index.html` (grid fica com o aviso padrão de vazio até a próxima oferta): "Mercado Livre — 11HWYxR" (`data-expira="2026-12-31T00:07:54.327Z"`); "Roupeiro 8 portas" (`data-expira="2026-12-31T00:07:50.181Z"`); "Guarda Roupa Infantil 8 Pt 4 Gav Puff Baú Joy Bco/l.bege-ma" (`data-expira="2026-12-31T00:06:24.787Z"`); "Mercado Livre — 11HWYxR" (`data-expira="2026-12-31T00:08:03.434Z"`). Nenhum roteiro novo: `mouses-programador.html` segue "Rascunho"; todos os artigos publicados já têm roteiro.
